@@ -1,0 +1,12 @@
+name: reach-test
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node check-jobs.js
+      - run: node -e "global.window={};require('./jobs-feed.js');const f=window.JOBS_FEED;console.log('JOBS',f.jobs.length,'DMW',f.jobs.filter(j=>j.src==='DMW').length,'ERRORS',JSON.stringify(f.errors))"
+      - run: curl -s -o /dev/null -w "WorkAbroad HTTP %{http_code}\n" -A "Mozilla/5.0 (personal job alert)" https://www.workabroad.ph/search-jobs/k/dairy/t/any/b/landbased
