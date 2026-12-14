@@ -5,8 +5,9 @@ const DIR = __dirname, SEEN = path.join(DIR, 'seen.json'), FEED = path.join(DIR,
 const PAGE = path.join(DIR, 'Europe dairy job document checklist.html');
 const COUNTRIES = ['CZECH REPUBLIC', 'HUNGARY', 'SLOVAKIA', 'SLOVENIA'];
 const DMW_WORDS = ['DAIRY', 'MILK', 'CATTLE', 'LIVESTOCK', 'ANIMAL', 'FARM', 'COW', 'CALV', 'HERD'];
-const WA_WORDS = ['dairy', 'milker', 'livestock', 'cattle', 'farm', 'farm worker', 'animal', 'agricultural', 'czech', 'slovakia', 'hungary', 'slovenia'];
-const FARM = /dairy|milk|cattle|livestock|animal|farm|cow|calv|herd|agricult|husbandry|stock/i;
+// WorkAbroad country ids (from its search form). Keywords also match job descriptions.
+const WA_COUNTRIES = { 'Czech Republic': 982, Hungary: 1019, Slovakia: 1107, Slovenia: 1108 };
+const WA_WORDS = ['farm', 'dairy', 'milk', 'cattle', 'livestock', 'animal', 'agricultural'];
 const UA = { 'User-Agent': 'Mozilla/5.0 (personal job alert)' };
 const dec = s => s.replace(/&amp;/g, '&').replace(/&#39;|`/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const nice = c => c.charAt(0) + c.slice(1).toLowerCase().replace(/ republic/, ' Republic');
@@ -51,21 +52,21 @@ async function dmw() {
 }
 
 async function workabroad() {
-  const jobs = [];
-  for (const k of WA_WORDS) {
-    // shortcut: first results page only, enough for niche farm searches; add paging if a search ever shows more.
-    const h = await (await fetch(`https://www.workabroad.ph/search-jobs/k/${encodeURIComponent(k)}/t/any/b/landbased`, { headers: UA })).text();
+  const jobs = {};
+  for (const [country, id] of Object.entries(WA_COUNTRIES)) for (const k of WA_WORDS) {
+    const h = await (await fetch(`https://www.workabroad.ph/search-jobs/k/${encodeURIComponent(k)}/c/${id}/b/landbased`, { headers: UA })).text();
     // A page with neither job cards nor "No results" means the site changed or blocked us; don't mistake it for "no jobs".
-    if (!h.includes('job-result-card') && !/No results found/i.test(h)) throw new Error(`unexpected page for "${k}" - site layout may have changed`);
+    if (!h.includes('job-result-card') && !/No results found/i.test(h)) throw new Error(`unexpected page for "${k}" in ${country} - site layout may have changed`);
+    // Page 2+ needs a login, so a search with more than 10 results would hide some.
+    const total = +(h.match(/out of <strong[^>]*>(\d+)/) || [])[1];
+    if (total > 10) console.error(`WorkAbroad: ${total} results for "${k}" in ${country}, only 10 visible`);
     for (const c of h.split('<article').slice(1).filter(c => c.includes('job-result-card'))) {
       const id = (c.match(/data-id="(\d+)"/) || [])[1], title = dec((c.match(/View details for ([^"]*)"/) || [])[1] || '');
-      const text = dec(c.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' '));
-      const country = ['Czech Republic', 'Hungary', 'Slovakia', 'Slovenia'].find(n => text.includes(n));
       const agency = dec((c.match(/job-result-card__agency">([^<]*)/) || [])[1] || '');
-      if (id && country && FARM.test(title)) jobs.push({ src: 'WorkAbroad.ph', title, country, agency, url: `https://www.workabroad.ph/job/${id}` });
+      if (id) jobs[id] = { src: 'WorkAbroad.ph', title, country, agency, url: `https://www.workabroad.ph/job/${id}` };
     }
   }
-  return jobs;
+  return Object.values(jobs);
 }
 
 function notify(title, body) {

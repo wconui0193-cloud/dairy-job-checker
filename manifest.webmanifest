@@ -1,0 +1,14 @@
+{
+  "name": "Dairy Job Tracker",
+  "short_name": "Dairy Jobs",
+  "description": "Document checklist and dairy farm job list for Czech Republic, Hungary, Slovakia and Slovenia.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d4a2c",
+  "theme_color": "#1d4a2c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

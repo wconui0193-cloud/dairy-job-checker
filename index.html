@@ -5,6 +5,11 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Europe dairy job document checklist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d4a2c">
+<meta name="apple-mobile-web-app-title" content="Dairy Jobs">
 <meta name="claude:search" content="A personal document checklist for a Filipino worker applying through several agencies for dairy farm jobs in the Czech Republic, Hungary, Slovenia and Slovakia. Tick off each document, watch the progress bar at the top fill up, and see how many copies to prepare for the number of agencies. Includes expiry reminders, personal reminders and a simple agency tracker. Looks like a to-do list or tracker with a green header.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -372,6 +377,7 @@ const added=j=>{if(j.first==='0000-00-00')return'On the list';const d=days(parse
 // Re-read jobs-feed.js (a <script> works on file:// where fetch does not) so the page picks up the 3-hourly check without a manual refresh.
 function reloadFeed(){const s=document.createElement('script');s.src='jobs-feed.js?t='+Date.now();s.onload=()=>{if(window.JOBS_FEED&&window.JOBS_FEED.checked!==FEED?.checked){FEED=window.JOBS_FEED;renderJobs();renderAlerts()}s.remove()};s.onerror=()=>s.remove();document.head.append(s)}
 const PC=location.protocol==='file:'; // PC copy is fed by this computer's checker, the online copy by GitHub
+if(!PC&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 function tick(){
   if(!FEED)return;
   const left=new Date(FEED.checked).getTime()+EVERY-Date.now(),s=Math.floor(left/1000);
@@ -386,7 +392,7 @@ function renderJobs(){
   $('newCount').hidden=!fresh.size;$('newCount').textContent=fresh.size;
   if(!FEED){$('jobTotal').textContent='No job data yet';$('jobsInfo').textContent='The job checker has not run yet. It runs by itself every 3 hours once it is set up.';$('jobList').innerHTML='';return}
   const ch=new Date(FEED.checked),stale=Date.now()-ch>2*864e5;
-  $('jobsInfo').innerHTML=`From the DMW job order list and WorkAbroad.ph, checked every 3 hours${PC?' and each time you log in':''}. Last check: <b>${esc(ch.toLocaleString())}</b>.${PC?' Want fresh results now? Double-click <b>Check dairy jobs now</b> on your Desktop; this list updates by itself about a minute later.':''}${stale?' <b style="color:var(--bad)">The checker has not run for 2+ days. '+(PC?'Turn on your computer or check the scheduled task.':'Check the dairy-job-checker Actions tab on GitHub.')+'</b>':''}${FEED.errors.length?' Problem on last check: '+esc(FEED.errors.join('; ')):''} DMW lists only the position and agency, not a full ad: use "Find the job ad" or call the agency. <b>Listed on DMW does not always mean still hiring.</b> Call the agency, and ask which permit they will file.`;
+  $('jobsInfo').innerHTML=`From the DMW job order list and WorkAbroad.ph, checked every 3 hours${PC?' and each time you log in':''}. Last check: <b>${esc(ch.toLocaleString())}</b>.${PC?' Want fresh results now? Double-click <b>Check dairy jobs now</b> on your Desktop; this list updates by itself about a minute later.':''}${stale?' <b style="color:var(--bad)">The checker has not run for 2+ days. '+(PC?'Turn on your computer or check the scheduled task.':'Check the dairy-job-checker Actions tab on GitHub.')+'</b>':''}${FEED.errors.length?' Problem on last check: '+esc(FEED.errors.join('; ')):''}${FEED.jobs.some(j=>j.src==='WorkAbroad.ph')?'':' WorkAbroad.ph has no farm jobs in these 4 countries right now, so every job below is from DMW.'} DMW lists only the position and agency, not a full ad: use "Find the job ad" or call the agency. <b>Listed on DMW does not always mean still hiring.</b> Call the agency, and ask which permit they will file.`;
   $('agNames').innerHTML=[...new Set(FEED.jobs.map(j=>j.agency))].map(a=>`<option value="${esc(a)}">`).join('');
   const qs=$('jobQ').value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
   const base=FEED.jobs.filter(j=>(!jDairy||DAIRY.test(j.title))&&(!qs.length||qs.some(q=>(j.title+' '+j.agency).toLowerCase().includes(q))));
