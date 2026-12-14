@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node check-jobs.js
-        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}', TZ: Asia/Manila }
+        env: { NTFY_TOPIC: '${{ secrets.NTFY_TOPIC }}', PAGE_URL: 'https://wconui0193-cloud.github.io/dairy-job-checker/', TZ: Asia/Manila }
       # Each run starts on a blank machine, so save what was seen for the next run.
       - run: |
           git config user.name dairy-bot && git config user.email dairy-bot@users.noreply.github.com
