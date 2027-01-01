@@ -95,9 +95,11 @@ input[type=checkbox]:checked{border-color:var(--green);background:var(--green) u
 .photo{position:relative;isolation:isolate;overflow:hidden;background:#12301d;color:#fff}
 .photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:80% 40%;z-index:-2}
 .photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,24,15,.9),rgba(9,24,15,.62) 52%,rgba(9,24,15,.08))}
+@media (max-width:899px){.band::before{background:linear-gradient(90deg,rgba(9,24,15,.84),rgba(9,24,15,.62) 78%,rgba(9,24,15,.12))}#papersTop .band p{max-width:19ch}}
+@media (max-width:359px){.band::before{background:rgba(9,24,15,.82)}}
 .band{display:flex;align-items:center;gap:16px;min-height:136px;padding:14px 16px;margin:-18px -16px 4px}
 .band h2{font-size:22px}
-.band p{font-size:15px;color:#dfeae2;margin-top:4px}
+.band p{max-width:34ch;font-size:15px;color:#dfeae2;margin-top:4px}
 
 /* the yellow cow ear tag carries the one number that matters on each screen */
 .eartag{flex:none;position:relative;display:grid;justify-items:center;align-content:center;min-width:76px;margin-top:20px;padding:8px 12px 10px;border-radius:12px 12px 18px 18px;background:var(--butter);color:#14201a;font-weight:600;font-size:13px;line-height:1.2}
@@ -108,11 +110,12 @@ input[type=checkbox]:checked{border-color:var(--green);background:var(--green) u
 .hero{background:var(--green);color:#fff;margin:-18px -16px 0;display:grid}
 .hero .photo{min-height:272px;display:flex;align-items:flex-end;padding:76px 16px 22px}
 .hero .photo>img{object-position:72% 30%}
-.hero .photo::before{background:linear-gradient(180deg,rgba(9,24,15,.72),transparent 34%),linear-gradient(90deg,rgba(9,24,15,.66),transparent 62%)}
+.hero .photo::before{background:linear-gradient(180deg,rgba(9,24,15,.72),transparent 34%),linear-gradient(90deg,rgba(9,24,15,.74),rgba(9,24,15,.66) 46%,transparent 66%)}
+@media (min-width:1500px){.hero .photo::before{background:linear-gradient(90deg,rgba(9,24,15,.74) 64%,transparent 84%)}}
 .hero .eartag{min-width:128px;padding:12px 16px 16px;border-radius:16px 16px 26px 26px;font-size:16px;transform:rotate(-3deg)}
 .hero .eartag::before{width:46px;height:40px;margin-left:-23px;border-radius:23px 23px 0 0;background:radial-gradient(circle at 50% 18px,#14301d 7px,var(--butter) 7.500px)}
 .hero .eartag b{font-size:64px}
-.hero .big{font:700 clamp(32px,9vw,48px)/1.08 Sora,sans-serif;max-width:9ch}
+.hero .big{font:700 clamp(32px,9vw,48px)/1.08 Sora,sans-serif;max-width:7ch}
 .hero .next{padding:18px 16px 20px;display:grid;gap:6px;align-content:center}
 .hero .next small{color:#d8e8dc;font-size:16px}
 .hero .next h2{font-size:26px}
@@ -123,7 +126,6 @@ input[type=checkbox]:checked{border-color:var(--green);background:var(--green) u
 .go svg{color:var(--grass)}
 .go b{font-weight:600;font-size:17px}
 .go span{color:var(--mute);font-weight:500;font-size:15px;text-align:end}
-.go .track{grid-column:2/-1}
 #tiles .go:first-child,#papersMenu .go:first-child{border-top:0}
 #papersMenu .go{grid-template-columns:minmax(0,1fr) auto;padding:14px 0}
 #papersMenu .track{grid-column:1/-1}
@@ -184,7 +186,6 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 .card .act .ghost{font-size:14px;padding:6px 8px;text-align:center}
 .card .act .btn,.card .act .applied,.card .act .ghost:only-of-type{grid-column:1/-1}
 .card .applied{color:var(--grass);font-weight:600;min-height:48px;display:grid;place-items:center}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -210,6 +211,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
   <a href="#help" class="wide"><svg><use href="#i-help"/></svg>Stay safe</a>
 </nav>
 
+<div id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <main id="app">
 <section data-page="home">
   <div class="hero" id="hero"></div>
@@ -218,7 +220,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 </section>
 
 <section data-page="trip" hidden>
-  <div class="photo band"><img src="img/trip.webp" alt="" width="1200" height="670" decoding="async"><div id="bTrip" style="display:contents"></div></div>
+  <div class="photo band"><img src="img/trip.webp" alt="" style="object-position:92% 92%" width="1200" height="670" loading="lazy" decoding="async"><div id="bTrip" style="display:contents"></div></div>
   <details class="box" id="tripSet"><summary id="tripSum"></summary><div style="display:grid;gap:12px;padding-top:8px">
     <label class="step" for="tripDate"><b>What day do I leave?</b><span class="form"><input type="date" id="tripDate"></span></label>
     <b>Where is the training?</b>
@@ -228,7 +230,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 </section>
 
 <section data-page="papers" hidden>
-  <div id="papersTop"><div class="photo band"><img src="img/papers.webp" alt="" width="1200" height="670" decoding="async"><div id="bPapers" style="display:contents"></div></div></div>
+  <div id="papersTop"><div class="photo band"><img src="img/papers.webp" alt="" width="1200" height="670" loading="lazy" decoding="async"><div id="bPapers" style="display:contents"></div></div></div>
   <div class="box" id="papersMenu" style="padding-block:4px"></div>
   <div class="box step" id="copiesBox"><b>How many agencies will I apply to?<small class="hint" style="display:block;font-weight:400">3 to 5 is best. This sets how many copies to make.</small></b>
     <div><button class="ghost" id="minus" aria-label="Fewer agencies">−</button><output id="nOut">3</output><button class="ghost" id="plus" aria-label="More agencies">+</button></div></div>
@@ -236,7 +238,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 </section>
 
 <section data-page="jobs" hidden>
-  <div class="photo band"><img src="img/jobs.webp" alt="" width="1200" height="670" decoding="async"><div class="eartag"><b id="jobTotal"></b>jobs</div><div><h2>Found so far</h2><p id="jobRefresh" style="font-variant-numeric:tabular-nums"></p></div></div>
+  <div class="photo band"><img src="img/jobs.webp" alt="" style="object-position:90% 68%" width="1200" height="670" loading="lazy" decoding="async"><div class="eartag"><b id="jobTotal"></b><span id="jobUnit"></span></div><div><h2>Found so far</h2><p id="jobRefresh" style="font-variant-numeric:tabular-nums"></p></div></div>
   <div class="seg" id="jobSeg"><button type="button" data-jv="dmw" aria-pressed="true">Agency jobs</button><button type="button" data-jv="farm" aria-pressed="false">Farm ads</button></div>
   <div class="alert" id="farmNote" hidden><b>These are not DMW jobs.</b> The farms posted them in Europe. DMW usually does not let a farm hire me directly. Never pay or fly because of one. Show it to a licensed agency and ask if they can hire me for it.</div>
   <div class="form" style="flex-wrap:nowrap">
@@ -250,7 +252,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 </section>
 
 <section data-page="agencies" hidden>
-  <div class="photo band"><img src="img/agencies.webp" alt="" width="1200" height="670" decoding="async"><div id="bAg" style="display:contents"></div></div>
+  <div class="photo band"><img src="img/agencies.webp" alt="" width="1200" height="670" loading="lazy" decoding="async"><div id="bAg" style="display:contents"></div></div>
   <div class="seg" id="agSeg"><button type="button" data-seg="mine">I applied</button><button type="button" data-seg="known">Checked for me</button></div>
   <div id="agMine" style="display:grid;gap:14px">
     <div class="box" id="agList"></div>
@@ -265,7 +267,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 </section>
 
 <section data-page="reminders" hidden>
-  <div class="photo band"><img src="img/papers.webp" alt="" width="1200" height="670" decoding="async"><div id="bRem" style="display:contents"></div></div>
+  <div class="photo band"><img src="img/papers.webp" alt="" width="1200" height="670" loading="lazy" decoding="async"><div id="bRem" style="display:contents"></div></div>
   <form class="box form" id="remForm">
     <b style="flex:1 1 100%">Add a reminder</b>
     <input type="text" id="remText" placeholder="What do I need to do?" aria-label="Reminder" required>
@@ -278,7 +280,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 </section>
 
 <section data-page="help" hidden>
-  <div class="photo band"><img src="img/safe.webp" alt="" width="1200" height="670" decoding="async"><div><h2>Check before I pay or sign</h2><p>If it is not on the DMW list, I do not go.</p></div></div>
+  <div class="photo band"><img src="img/safe.webp" alt="" width="1200" height="670" loading="lazy" decoding="async"><div><h2>Check before I pay or sign</h2><p>If it is not on the DMW list, I do not go.</p></div></div>
   <div class="box"><h2 style="font-size:20px;margin-bottom:6px">My safety rules</h2>
   <ul class="list"><li><b>Get apostilles only after a job offer.</b> All four countries are in the Apostille Convention, but the date limits are strict: Slovakia accepts documents up to 90 days old, the Czech Republic up to 180 days.</li>
     <li><b>Never let an agency keep your passport.</b> Holding it is illegal recruitment under RA 10022. Ask for a receipt for every original you hand over.</li>
@@ -412,7 +414,7 @@ function renderRem(){
   $('remList').innerHTML=r.length?r.map(x=>{const d=parse(x.date);return `<div class="row ${x.done?'done':''}">
     <input type="checkbox" data-remdone="${x.id}" ${x.done?'checked':''} aria-label="Done" >
     <span class="txt">${esc(x.text)}</span><span class="tag ok">${d?esc(fmt(d)):''}</span>
-    <button class="ghost" data-remdel="${x.id}" aria-label="Delete reminder">Delete</button></div>`}).join(''):'<div class="empty">No reminders yet.</div>';
+    <button class="ghost" data-remdel="${x.id}" aria-label="Delete reminder: ${esc(x.text)}">Delete</button></div>`}).join(''):'<div class="empty">No reminders yet.</div>';
 }
 
 const STAT=['Applied','Screening','Interview','Job offer','Not selected'];
@@ -423,7 +425,7 @@ function renderAg(){
       <small style="display:block;font-weight:400;color:var(--mute)">${i.status?`<span style="color:${/^Valid/.test(i.status)?'var(--grass)':'var(--bad)'}">${esc(i.status)} ${esc(i.license||'')}</span>`:'Not in the jobs list: check the license on DMW'}${i.phone?`<br>${esc(i.phone)}`:''}</small></span>
     <select data-agstat="${a.id}" aria-label="Status">${STAT.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select>
     <input type="text" data-agorig="${a.id}" value="${esc(a.orig||'')}" placeholder="Originals they hold (e.g. PSA birth cert)" aria-label="Originals held">
-    <button class="ghost" data-agdel="${a.id}" aria-label="Delete agency">Delete</button></div>`}).join(''):'<div class="empty">No agencies added yet. Tap “I applied” on a job, or add one below.</div>';
+    <button class="ghost" data-agdel="${a.id}" aria-label="Delete agency: ${esc(a.name)}">Delete</button></div>`}).join(''):'<div class="empty">No agencies added yet. Tap “I applied” on a job, or add one below.</div>';
 }
 
 let FEED=window.JOBS_FEED||null,jCountry='',jDairy=true,jView='dmw',lastPull=0;
@@ -441,26 +443,26 @@ if(!PC&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 function tick(){
   if(!FEED)return;
   const left=new Date(FEED.checked).getTime()+EVERY-Date.now(),s=Math.floor(left/1000);
-  // Re-read the feed every minute so a manual "Check dairy jobs now" shows up without waiting for the countdown.
-  if(Date.now()-lastPull>6e4){lastPull=Date.now();reloadFeed()}
-  $('jobRefresh').textContent=left>0?`Next automatic check in ${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:left>-18e5?'Checking for new jobs…':PC?'Next check runs when your computer is on':'Checking for new jobs…';
+  // Re-read the feed every minute on the PC copy (10 online) so a manual "Check dairy jobs now" shows up without waiting for the countdown.
+  if(Date.now()-lastPull>(PC?6e4:6e5)){lastPull=Date.now();reloadFeed()}
+  $('jobRefresh').textContent=jView==='farm'?'Checked once a day':left>0?`Next automatic check in ${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:left>-18e5?'Checking for new jobs…':PC?'Next check runs when your computer is on':'Checking for new jobs…';
 }
 const DAIRY=/dairy|milk|cattle|cow|calv|ruminant|livestock|animal production|husbandry/i;
 const newJobs=()=>FEED?FEED.jobs.filter(j=>j.first!=='0000-00-00'&&DAIRY.test(j.title)&&days(parse(j.first),today())<=7):[];
 const farmAds=()=>Object.values(FEED?.farms||{}).flatMap(f=>f.jobs).sort((a,b)=>b.posted.localeCompare(a.posted));
-const farmCard=j=>{const[what,...own]=j.title.split(' - '),d=days(parse(j.posted),today());return `<article class="card"><div class="top"><div>${esc(j.country)}</div><span>${d<1?'Posted today':d===1?'Posted yesterday':d<60?`Posted ${d} days ago`:`Posted ${Math.round(d/30)} months ago`}</span></div>
-    <h3>${esc(what)}</h3><div class="lic" style="${j.nonEU?'':'color:var(--mute)'}">${j.nonEU?'Open to non-EU workers':'Does not say if non-EU workers are OK'}</div>
+const farmCard=j=>{const[what,...own]=j.title.split(' - '),d=j.posted?days(parse(j.posted),today()):null;return `<article class="card"><div class="top"><div>${esc(j.country)}</div><span>${d===null?'':d<1?'Posted today':d===1?'Posted yesterday':d<60?`Posted ${d} days ago`:`Posted ${Math.round(d/30)} months ago`}</span></div>
+    <h3>${esc(what)}</h3><div class="lic" style="color:var(--mute)">${j.nonEU?'Open to non-EU workers':'Does not say if non-EU workers are OK'}<small>Not a DMW job</small></div>
     <div class="tg"><span>${esc(j.agency)}</span>${j.posts>1?`<span>${j.posts} workers needed</span>`:''}</div>
     ${j.salary?`<div><b>${esc(j.salary.replace(/\d{4,}/g,n=>(+n).toLocaleString('en-US')).replace(' - ',' to '))}</b></div>`:''}<p class="hint" lang="${{'Czech Republic':'cs',Hungary:'hu',Slovakia:'sk',Slovenia:'sl'}[j.country]}">${esc(own.join(' - '))}</p>
     <div class="act"><a class="ghost" style="grid-column:1/-1" href="${esc(j.url)}" target="_blank" rel="noopener">Read the ad</a></div></article>`};
 function renderJobs(){
   const farm=jView==='farm';$('farmNote').hidden=!farm;document.querySelectorAll('[data-jv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.jv===jView));
-  const fresh=new Set(newJobs());
+  const fresh=new Set(newJobs());$('jobUnit').textContent=farm?'ads':'jobs';
   $('newCount').hidden=!fresh.size;$('newCount').textContent=fresh.size;
-  if(!FEED){$('jobTotal').textContent='0';$('jobsInfo').textContent='The job checker has not run yet. It runs by itself every 3 hours once it is set up.';$('jobList').innerHTML='';return}
+  if(!FEED){$('jobTotal').textContent='?';$('jobList').innerHTML='<div class="empty">The job list did not load. Check my internet, then open the app again.</div>';return}
   const ch=new Date(FEED.checked),stale=Date.now()-ch>2*864e5;
   $('jobsInfo').innerHTML=`From the DMW job order list and WorkAbroad.ph, checked every 3 hours${PC?' and each time you log in':''}. Last check: <b>${esc(ch.toLocaleString())}</b>.${PC?' Want fresh results now? Double-click <b>Check dairy jobs now</b> on your Desktop; this list updates by itself about a minute later.':''}`;
-  if(farm)$('jobsInfo').innerHTML='Czech ads come from the Czech Labour Office. Slovak, Hungarian and Slovenian ads come from EURES, the official EU job site. Checked once a day. Ads stay up until the farm removes them, so old ones may be filled. New farm ads do not send a phone alert.';
+  if(farm)$('jobsInfo').innerHTML='Czech ads come from the Czech Labour Office. Slovak, Hungarian and Slovenian ads come from EURES, the official EU job site. Checked once a day. Last good check: '+(Object.entries(FEED.farms||{}).map(([k,f])=>esc(k)+' '+(f.at?esc(new Date(f.at).toLocaleDateString()):'not yet')).join(', ')||'not yet')+'. Ads stay up until the farm removes them, so old ones may be filled. New farm ads do not send a phone alert.';
   const warn=`${stale?'<b>The checker has not run for 2+ days. '+(PC?'Turn on your computer or check the scheduled task.':'Check the dairy-job-checker Actions tab on GitHub.')+'</b>':''}${FEED.errors.length?' Problem on last check: '+esc(FEED.errors.join('; ')):''}`;
   $('jobWarn').hidden=!warn;$('jobWarn').innerHTML=warn;
   if(!farm)$('jobsInfo').innerHTML+=`${FEED.jobs.some(j=>j.src==='WorkAbroad.ph')?'':' WorkAbroad.ph has no farm jobs in these 4 countries right now, so every job below is from DMW.'} DMW lists only the position and agency, not a full ad: use "Find the job ad" or call the agency. <b>Listed on DMW does not always mean still hiring.</b> Call the agency, and ask which permit they will file.`;
@@ -469,7 +471,7 @@ function renderJobs(){
   const base=(farm?farmAds():FEED.jobs).filter(j=>(farm||!jDairy||DAIRY.test(j.title))&&(!qs.length||qs.some(q=>(j.title+' '+j.agency).toLowerCase().includes(q))));
   const list=base.filter(j=>!jCountry||j.country===jCountry),so=$('jobSort').value;
   if(so!=='new')list.sort((a,b)=>(so==='country'?a.country.localeCompare(b.country):0)||a.agency.localeCompare(b.agency));
-  $('jobTotal').textContent=list.length;
+  $('jobTotal').textContent=list.length;$('jobUnit').textContent=(farm?'ad':'job')+(list.length===1?'':'s');
   $('jobChips').innerHTML=[['','All',base.length],...COUNTRIES.map(c=>[c,c,base.filter(j=>j.country===c).length])].map(([v,l,n])=>`<button type="button" class="chip" data-jc="${v}" aria-pressed="${jCountry===v}">${l}<span>${n}</span></button>`).join('')+(farm?'':`<button type="button" class="chip" data-jd aria-pressed="${jDairy}">Dairy and cattle only</button>`);
   $('jobList').innerHTML=list.length?list.map(farm?farmCard:j=>`<article class="card"><div class="top"><div>${esc(j.country)}${fresh.has(j)?'<span class="tag warn">New</span>':''}</div><span>${esc(added(j))}</span></div>
     <h3 title="${esc(j.title)}">${esc(tc(j.title))}</h3>
@@ -479,7 +481,7 @@ function renderJobs(){
     <div class="act">${contact(j.phone,j.email)}${j.src==='DMW'
       ?`<a href="https://www.google.com/search?q=${encodeURIComponent(`"${j.agency.split('(')[0].trim()}" ${j.title} ${j.country}`)}" class="ghost" target="_blank" rel="noopener">Find the job ad</a><a href="${esc(j.url)}" target="_blank" rel="noopener" class="ghost" data-copy="${esc(j.title)}">Check on DMW</a>`
       :`<a href="${esc(j.url)}" class="ghost" style="grid-column:1/-1" target="_blank" rel="noopener">View on WorkAbroad.ph</a>`}
-      ${st.ag.some(a=>a.name===j.agency&&a.country===j.country)?'<span class="applied">Added to Agencies</span>':`<button type="button" class="btn" data-apply="${esc(j.key)}">I applied</button>`}</div></article>`).join(''):`<div class="empty">No ${farm?'farm ads':jDairy?'dairy or cattle jobs':'jobs'}${jCountry?' in '+esc(jCountry):''}${qs.length?' matching your search':''} right now.${farm?'':' You will get a notification when one appears.'}</div>`;
+      ${st.ag.some(a=>a.name===j.agency&&a.country===j.country)?'<span class="applied">Added to Agencies</span>':`<button type="button" class="btn" data-apply="${esc(j.key)}">I applied</button>`}</div></article>`).join(''):farm&&!(FEED.farms&&Object.values(FEED.farms).every(f=>f.at))?'<div class="empty">Some farm ads have not been checked yet. Look again in a few hours.</div>':`<div class="empty">No ${farm?'farm ads':jDairy?'dairy or cattle jobs':'jobs'}${jCountry?' in '+esc(jCountry):''}${qs.length?' matching your search':''} right now.${farm?'':' You will get a notification when one appears.'}</div>`;
   tick();
 }
 function renderAll(){$('nOut').textContent=st.n;renderAlerts();renderList();renderRem();renderAg();renderJobs();renderTrip();renderHome()}
@@ -494,6 +496,7 @@ function save(){
 }
 function change(){const f=document.activeElement?.id;renderAll();if(f)$(f)?.focus({preventScroll:true});save()}
 
+const say=t=>$('say').textContent=t; // read out by screen readers
 document.addEventListener('change',e=>{
   const t=e.target,ds=t.dataset;
   if(ds.id){st.checks[ds.id]=t.checked;change()}
@@ -504,14 +507,14 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
-  if((ds.remdel||ds.agdel)&&!ds.sure){const l=b.getAttribute('aria-label');ds.sure=1;b.textContent='Tap again';b.setAttribute('aria-label','Tap again to delete');setTimeout(()=>{delete ds.sure;b.textContent='Delete';if(l)b.setAttribute('aria-label',l);else b.removeAttribute('aria-label')},4000)}
-  else if(ds.remdel){st.rem=st.rem.filter(x=>x.id!==ds.remdel);change()}
-  else if(ds.agdel){st.ag=st.ag.filter(x=>x.id!==ds.agdel);change()}
+  if((ds.remdel||ds.agdel)&&!ds.sure){const l=b.getAttribute('aria-label');ds.sure=Date.now();b.textContent='Tap again';say('Tap again to delete');b.setAttribute('aria-label','Tap again to delete');setTimeout(()=>{delete ds.sure;b.textContent='Delete';if(l)b.setAttribute('aria-label',l);else b.removeAttribute('aria-label')},4000)}
+  else if(ds.sure&&Date.now()-ds.sure<400);// a shaky double tap is not a yes
+  else if(ds.remdel||ds.agdel){st.rem=st.rem.filter(x=>x.id!==ds.remdel);st.ag=st.ag.filter(x=>x.id!==ds.agdel);change();say('Deleted');$('title').focus({preventScroll:true})}
   else if(ds.addag){const[name,country]=ds.addag.split('|');if(!st.ag.some(a=>a.name===name))st.ag.push({id:'a'+Date.now(),name,country,status:'Applied',orig:''});change();seg('mine');scrollTo(0,0)}
   else if(ds.done){st.checks[ds.done]=true;change()}
   else if(ds.where){trip().where=ds.where;change()}
   else if(ds.seg)seg(ds.seg);
-  else if(ds.jv){jView=ds.jv;jCountry='';renderJobs()}
+  else if(ds.jv){jView=ds.jv;jCountry='';renderJobs();say($('jobTotal').textContent+(jView==='farm'?' farm ads. These are not DMW jobs.':' agency jobs'))}
 });
 $('minus').onclick=()=>{if(st.n>1){st.n--;change()}};
 $('plus').onclick=()=>{if(st.n<10){st.n++;change()}};
@@ -650,6 +653,7 @@ function route(ev){
   $('back').hidden=page==='home';document.body.dataset.at=page;
   if(page==='trip')$('tripSet').open=!ready();
   renderList();scrollTo(0,0);
+  if(ev&&page==='jobs'){jView='dmw';jCountry='';renderJobs()}
   if(ev)$('title').focus({preventScroll:true});
 }
 addEventListener('hashchange',route);

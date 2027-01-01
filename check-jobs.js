@@ -89,7 +89,7 @@ async function farms(old, errors) {
     if (Date.now() - new Date(out[src].at || 0) < 23 * 36e5) continue;
     try {
       const one = {};
-      for (const j of (await get()).sort((a, b) => b.posted.localeCompare(a.posted))) one[`${j.title}|${j.country}|${j.agency}`] ??= j;
+      for (const j of (await get()).sort((a, b) => b.posted.localeCompare(a.posted))) one[j.agency === 'Employer not shown' ? j.url : `${j.title}|${j.country}|${j.agency}`] ??= j;
       out[src] = { at: new Date().toISOString(), jobs: Object.values(one) };
     } catch (e) { errors.push(src + ': ' + e.message); }
   }
@@ -103,7 +103,7 @@ async function farms(old, errors) {
   const firstRun = !Object.keys(seen).length;
   const stamp = firstRun ? '0000-00-00' : today; // jobs already listed on the first run are never "new"
   let old = {};
-  try { global.window = {}; require(FEED); old = window.JOBS_FEED; } catch {}
+  try { global.window = {}; require(FEED); old = window.JOBS_FEED || {}; } catch {}
   let d = { jobs: [], agencies: {} }, w = [];
   try { d = await dmw(); } catch (e) {
     errors.push('DMW: ' + e.message);
@@ -111,7 +111,7 @@ async function farms(old, errors) {
     try { d.jobs = old.jobs.filter(j => j.src === 'DMW'); d.jobs.forEach(j => d.agencies[j.agency] = { license: j.license, status: j.status, address: j.address, phone: j.phone, email: j.email, expires: j.expires, web: j.web }); } catch {}
   }
   try { w = await workabroad(); } catch (e) { errors.push('WorkAbroad.ph: ' + e.message); }
-  const allDown = errors.length === 2, farm = await farms(old.farms || {}, errors);
+  const allDown = errors.length === 2;
   const all = {};
   for (const j of [...d.jobs, ...w]) {
     const key = `${j.src}|${j.title}|${j.country}|${j.agency}`;
@@ -122,11 +122,16 @@ async function farms(old, errors) {
   const fresh = jobs.filter(j => !seen[j.key]);
   jobs.forEach(j => seen[j.key] = j.first);
   if (jobs.length) fs.writeFileSync(SEEN, JSON.stringify(seen, null, 1));
-  fs.writeFileSync(FEED, 'window.JOBS_FEED=' + JSON.stringify({ checked: new Date().toISOString(), errors, jobs, farms: farm }) + ';\n');
-  console.log(`${jobs.length} jobs, ${fresh.length} new, ${Object.values(farm).map(f => f.jobs.length).join(' + ')} farm ads, errors: ${errors.join('; ') || 'none'}`);
+  const save = farms => fs.writeFileSync(FEED, 'window.JOBS_FEED=' + JSON.stringify({ checked: new Date().toISOString(), errors, jobs, farms }) + ';\n');
+  save(old.farms);
+  console.log(`${jobs.length} jobs, ${fresh.length} new, errors: ${errors.join('; ') || 'none'}`);
   // Same dairy test as the page's DAIRY regex, so the notification matches what the Jobs list shows.
   const dairy = fresh.filter(j => /dairy|milk|cattle|cow|calv|ruminant|livestock|animal production|husbandry/i.test(j.title));
   if (dairy.length && !firstRun)
     notify(`${dairy.length} new dairy/cattle job${dairy.length > 1 ? 's' : ''} in Europe`, `${dairy[0].title} - ${dairy[0].country}${dairy.length > 1 ? ` and ${dairy.length - 1} more` : ''}. Click to open your checklist.`);
   if (allDown) notify('Job checker could not reach the job sites', errors.join(' | '));
+  // Farm ads go last, so a slow or broken farm site can never cost the agency jobs or an alert.
+  const farm = await farms(old.farms || {}, errors);
+  save(farm);
+  console.log(`${Object.values(farm).map(f => f.jobs.length).join(' + ')} farm ads, errors: ${errors.join('; ') || 'none'}`);
 })();

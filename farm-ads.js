@@ -1,11 +1,11 @@
 // European farm ads for check-jobs.js. Direct vacancies at farms, NOT DMW-approved job orders.
 // nonEU: true = the ad is flagged as open to non-EU workers, null = the source does not say.
 // Throws when a site answers in an unexpected way, so "blocked" is never mistaken for "no jobs".
-// Contact people, emails and phones are left out on purpose: jobs-feed.js is public. Self-check: node farm-ads.js
+// Contact people, emails and phones are left out on purpose: jobs-feed.js is public. A small farm's legal name can be the farmer's own name. Self-check: node farm-ads.js
 const UA = { 'User-Agent': 'Mozilla/5.0 (personal job alert)' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const eurl = id => `https://europa.eu/eures/portal/jv-se/jv-details/${id}?lang=en`;
-const clean = s => (s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const clean = s => (s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\S+@\S+|\+?\d(?:[\s()\/.-]*\d){8,}/g, '').replace(/\s+/g, ' ').trim();
 
 // Cattle / milking words per language. Titles get an English label because the page filters on English words.
 const CATTLE = {
@@ -22,7 +22,7 @@ const label = (title, text, country) => MILKING.test(title) ? 'Dairy milker' : M
 // Czech Ministry of Labour open data: every vacancy in the country, with explicit non-EU and employee-card flags.
 // shortcut: reads the whole 174 MB file into memory (about 1 GB for a few seconds), stream it if the runner gets smaller. Run once a day.
 async function mpsv() {
-  const r = await fetch('https://data.mpsv.cz/od/soubory/volna-mista/volna-mista.json', { headers: UA });
+  const r = await fetch('https://data.mpsv.cz/od/soubory/volna-mista/volna-mista.json', { headers: UA, signal: AbortSignal.timeout(3e5) });
   if (!r.ok) throw new Error('MPSV: HTTP ' + r.status);
   const all = (await r.json()).polozky;
   if (!Array.isArray(all) || all.length < 1000) throw new Error('MPSV: unexpected file');
@@ -58,13 +58,15 @@ async function eures() {
     const got = {};
     for (let page = 1, total = 1; (page - 1) * 50 < total; page++) {
       const r = await fetch('https://europa.eu/eures/api/jv-searchengine/public/jv-search/search', {
-        method: 'POST', headers: { ...UA, 'Content-Type': 'application/json' },
+        method: 'POST', signal: AbortSignal.timeout(6e4), headers: { ...UA, 'Content-Type': 'application/json' },
         body: JSON.stringify({ resultsPerPage: 50, page, sortSearch: 'MOST_RECENT', keywords: [], publicationPeriod: null, occupationUris, skillUris: [], requiredExperienceCodes: [], positionScheduleCodes: [], sectorCodes: [], educationAndQualificationLevelCodes: [], positionOfferingCodes: [], locationCodes: [code], euresFlagCodes: [], otherBenefitsCodes: [], requiredLanguages: [], minNumberPost: null, sessionId: 'job-alert', requestLanguage: 'en' }),
       });
       if (!r.ok) throw new Error(`EURES ${country}: HTTP ${r.status}`);
       const d = await r.json();
       if (typeof d.numberRecords !== 'number' || !Array.isArray(d.jvs) || (!d.jvs.length && d.numberRecords > (page - 1) * 50)) throw new Error(`EURES ${country}: unexpected answer`);
       total = d.numberRecords;
+      // Each country always has some farm jobs, so zero means the search changed.
+      if (!total) throw new Error(`EURES ${country}: no farm jobs at all, search may have changed`);
       d.jvs.forEach(v => got[v.id] = v);
       await wait(10000); // europa.eu robots.txt asks for 10 seconds between requests
     }
@@ -77,7 +79,6 @@ async function eures() {
         nonEU: null, posts: v.numberOfPosts, posted: new Date(v.creationDate).toISOString().slice(0, 10) });
     }
   }
-  if (!jobs.some(j => j.country === 'Slovakia')) throw new Error('EURES: no Slovak cattle jobs at all, search may have changed');
   return jobs;
 }
 
@@ -90,5 +91,6 @@ if (require.main === module) {
   t('ošetřovatel skotu', 'péče o skot', 'Czech Republic', 'Cattle farm worker');
   t('CHOVATEL SKOTU, KOZ A OVCÍ', '', 'Czech Republic', 'Cattle, goat or sheep keeper');
   assert(!CATTLE['Czech Republic'].test('denní dojíždění, péče o selata') && !CATTLE.Hungary.test('fejlesztés') && !CATTLE.Slovakia.test('starostlivosť o kone'));
+  assert.equal(clean('Dojič CZ ISCO 61213, volejte +420 777 123 456 nebo a@b.cz'), 'Dojič CZ ISCO 61213, volejte nebo');
   console.log('ok');
 }
