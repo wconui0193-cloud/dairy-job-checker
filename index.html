@@ -77,7 +77,9 @@ details[open]>summary::after{content:"\2212"}
 /* tick rows */
 .tickrow{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .tickrow:first-child{border-top:0}
-.tickrow label{cursor:pointer;display:block}
+.tickrow label{cursor:pointer;display:block;min-height:32px;touch-action:manipulation}
+.list a{display:inline-block;padding:10px 0}
+.tickrow label+a{display:inline-flex;align-items:center;min-height:44px}
 .tickrow b{font-weight:600;font-size:17px;display:block}
 .tickrow small{color:var(--mute);font-size:15px;display:block}
 .tickrow.on b{text-decoration:line-through;color:var(--mute)}
@@ -142,10 +144,11 @@ input[type=checkbox]:checked{border-color:var(--green);background:var(--green) u
 .card .lic{color:var(--grass);font-weight:600;font-size:14px}.card .lic.bad{color:var(--bad)}
 .card .tg{font-weight:500;font-size:15px}
 .card .tg span+span{color:var(--mute);margin-inline-start:8px}
+.card .ct a{display:inline-block;padding:11px 0}
 .card .ct{font-size:15px;color:var(--mute);display:grid;gap:2px;overflow-wrap:anywhere}
 .card .act{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card .act .ghost{font-size:14px;padding:6px 8px;text-align:center}
-.card .act .btn,.card .act .applied{grid-column:1/-1}
+.card .act .btn,.card .act .applied,.card .act .ghost:only-of-type{grid-column:1/-1}
 .card .applied{color:var(--grass);font-weight:600;min-height:48px;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -382,6 +385,10 @@ function renderAg(){
 
 let FEED=window.JOBS_FEED||null,jCountry='',jDairy=true,lastPull=0;
 const COUNTRIES=['Czech Republic','Hungary','Slovakia','Slovenia'],EVERY=3*36e5;
+// Only dial numbers that are complete: 0..., 63..., or an 8-digit Metro Manila landline. Old 7-digit ones stay as text.
+const dial=s=>{for(const p of String(s||'').split(/[\/,;]|\bor\b/)){const d=p.replace(/\D/g,'');if(/^63\d{9,10}$/.test(d))return'+'+d;if(/^63[78]\d{7}$/.test(d))return'+632'+d.slice(2);if(/^0\d{9,10}$/.test(d))return d;if(/^[78]\d{7}$/.test(d))return'02'+d}return''};
+const mail=s=>(String(s||'').match(/[^\s\/,;]+@[^\s\/,;]+\.\w+/)||[''])[0];
+const contact=(ph,em)=>(dial(ph)?`<a class="ghost" href="tel:${dial(ph)}">Call</a>`:'')+(mail(em)?`<a class="ghost" href="mailto:${esc(mail(em))}">Email</a>`:'');
 const tc=s=>s.toLowerCase().replace(/(^|[\s(\/.-])(\w)/g,(m,a,b)=>a+b.toUpperCase());
 const added=j=>{if(j.first==='0000-00-00')return'On the list';const d=days(parse(j.first),today());return d<1?'Added today':d===1?'Added yesterday':`Added ${d} days ago`};
 // Re-read jobs-feed.js (a <script> works on file:// where fetch does not) so the page picks up the 3-hourly check without a manual refresh.
@@ -418,7 +425,7 @@ function renderJobs(){
     ${j.status?`<div class="lic ${/^Valid/.test(j.status)?'':'bad'}">${esc(j.status)}${j.license?` · <span style="white-space:nowrap">${esc(j.license)}</span>`:''}</div>`:''}
     <div class="tg"><span>${esc(j.agency?tc(j.agency):'Agency not shown')}</span>${j.orders>1?`<span>${j.orders} job orders</span>`:''}</div>
     ${j.phone||j.email||j.web?`<div class="ct">${j.phone?`<span>Phone: ${esc(j.phone)}</span>`:''}${j.email?`<span>Email: ${esc(j.email)}</span>`:''}${j.web?`<a href="${esc(j.web)}" target="_blank" rel="noopener">${esc(j.web.replace(/^https?:\/\/(www\.)?|\/$/g,''))}</a>`:''}${j.address?`<span>${esc(tc(j.address))}</span>`:''}</div>`:''}
-    <div class="act">${j.src==='DMW'
+    <div class="act">${contact(j.phone,j.email)}${j.src==='DMW'
       ?`<a href="https://www.google.com/search?q=${encodeURIComponent(`"${j.agency.split('(')[0].trim()}" ${j.title} ${j.country}`)}" class="ghost" target="_blank" rel="noopener">Find the job ad ↗</a><a href="${esc(j.url)}" target="_blank" rel="noopener" class="ghost" data-copy="${esc(j.title)}">Verify on DMW ↗</a>`
       :`<a href="${esc(j.url)}" class="ghost" style="grid-column:1/-1" target="_blank" rel="noopener">View on WorkAbroad.ph ↗</a>`}
       ${st.ag.some(a=>a.name===j.agency&&a.country===j.country)?'<span class="applied">Added to Agencies</span>':`<button type="button" class="btn" data-apply="${esc(j.key)}">I applied</button>`}</div></article>`).join(''):`<div class="empty">No ${jDairy?'dairy or cattle ':''}jobs${jCountry?' in '+esc(jCountry):''}${qs.length?' matching your search':''} right now. You will get a notification when one appears.</div>`;
@@ -571,7 +578,7 @@ const KNOWN=[
  {n:'FMW Human Resources International Corp',k:'warn',v:'No farm jobs',d:'Only Slovenia truck driver and mechanic jobs.',x:'Valid license DMW-042-LB-03072023-R, but it expires 23 Mar 2027. Rooms 403-404 Doña Felisa Syjuco Bldg, Remedios St cor Taft Ave.',c:'0915 180 5365',u:'https://www.fmwhri.8m.com/'},
  {n:'“Global Placement”',k:'bad',v:'No agency has this exact name',d:'Ask for the full name and license number, then check it on DMW. Avoid Melvar Global Placement (delisted) and Trans-Global Placement (cancelled).',x:'Valid agencies with similar names: Magsaysay Global Services (Hungary dairy milker jobs, magsaysayglobal.com), Grand Placement & General Services (Hungary animal and poultry jobs, grandplacement.com), Nansei Teikoku Global Placement (no farm jobs in these countries).'},
 ];
-$('agKnown').innerHTML='<p class="hint" style="grid-column:1/-1">Checked on the DMW list on 14 Dec 2026. Check again before I pay or sign.</p>'+KNOWN.map(a=>`<article class="card"><div><span class="tag ${a.k}">${esc(a.v)}</span></div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p>${a.c?`<p class="ct">${esc(a.c)}</p>`:''}<details><summary>License and address</summary><p class="hint">${esc(a.x)}</p></details>${a.u||a.add?`<div class="act">${a.add?`<button type="button" class="btn" data-addag="${esc(a.add)}">I applied</button>`:''}${a.u?`<a class="ghost" style="grid-column:1/-1" href="${a.u}" target="_blank" rel="noopener">Open website ↗</a>`:''}</div>`:''}</article>`).join('');
+$('agKnown').innerHTML='<p class="hint" style="grid-column:1/-1">Checked on the DMW list on 14 Dec 2026. Check again before I pay or sign.</p>'+KNOWN.map(a=>`<article class="card"><div><span class="tag ${a.k}">${esc(a.v)}</span></div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p>${a.c?`<p class="ct">${esc(a.c)}</p>`:''}<details><summary>License and address</summary><p class="hint">${esc(a.x)}</p></details>${a.c||a.u||a.add?`<div class="act">${contact(a.c,a.c)}${a.add?`<button type="button" class="btn" data-addag="${esc(a.add)}">I applied</button>`:''}${a.u?`<a class="ghost" style="grid-column:1/-1" href="${a.u}" target="_blank" rel="noopener">Open website ↗</a>`:''}</div>`:''}</article>`).join('');
 function seg(s){$('agMine').hidden=s!=='mine';$('agKnown').hidden=s!=='known';document.querySelectorAll('[data-seg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===s))}
 
 // Each screen is a #name, so the phone's own Back button works and alerts can open #jobs directly.
