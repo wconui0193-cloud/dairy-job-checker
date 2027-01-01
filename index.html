@@ -12,228 +12,249 @@
 <meta name="apple-mobile-web-app-title" content="Dairy Jobs">
 <meta name="claude:search" content="A personal document checklist for a Filipino worker applying through several agencies for dairy farm jobs in the Czech Republic, Hungary, Slovenia and Slovakia. Tick off each document, watch the progress bar at the top fill up, and see how many copies to prepare for the number of agencies. Includes expiry reminders, personal reminders and a simple agency tracker. Looks like a to-do list or tracker with a green header.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#14201a,#e6eee8);--mute:light-dark(#56645b,#9fb0a5);--line:light-dark(#dfe6e1,#26342b);--card:light-dark(#f4f7f5,#16211a);--green:#1d4a2c;--grass:light-dark(#2f7a45,#7cc791);--butter:#f2b705;--warn:light-dark(#8a5a00,#f5c451);--warnbg:light-dark(#fff4d6,#2d2410);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde8e6,#341816)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#eef2ef,#0c130f);--ink:light-dark(#14201a,#e9f1eb);--mute:light-dark(#536158,#a3b4a9);--line:light-dark(#d5ded8,#2a392f);--card:light-dark(#ffffff,#16211a);--soft:light-dark(#e3ebe5,#1f2d24);--green:#1d4a2c;--grass:light-dark(#27703d,#7cc791);--butter:#f2b705;--warn:light-dark(#7a4f00,#f5c451);--warnbg:light-dark(#fff1cc,#2d2410);--bad:light-dark(#b3261e,#ff9a91);--badbg:light-dark(#fde8e6,#341816);--tabs:72px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:calc(var(--tabs) + 24px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
 button,input,select{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer}
+button,summary{cursor:pointer}
+a{color:var(--grass);font-weight:600}
+svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+
+/* frame: top bar + bottom buttons on a phone, side menu on a computer */
+#top{position:sticky;top:0;z-index:9;background:var(--green);color:#fff;display:flex;align-items:center;gap:6px;min-height:60px;padding:env(safe-area-inset-top) 16px 0}
+#top h1{font-size:20px;font-weight:700}
+#back{width:44px;height:44px;margin-inline-start:-10px;border:0;background:none;color:#fff;display:grid;place-items:center;border-radius:12px}
+#tabs{position:fixed;inset:auto 0 0;z-index:10;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#tabs a{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;border-radius:12px;position:relative}
+#tabs a[aria-current]{background:var(--green);color:#fff}
+#tabs .wide{display:none}
+.badge{background:var(--butter);color:#14201a;border-radius:8px;padding:0 6px;font-size:12px;font-weight:600}
+#tabs .badge{position:absolute;top:4px;left:calc(50% + 8px)}
+#app{max-width:760px;margin:0 auto;padding:18px 16px}
+#app>section{display:grid;gap:14px}
+@media (min-width:900px){
+  body{padding:0 0 40px 232px}
+  #tabs{inset:0 auto 0 0;width:232px;flex-direction:column;gap:4px;padding:76px 12px 12px;border:0;border-inline-end:1px solid var(--line)}
+  #tabs a{flex:none;min-height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15px}
+  #tabs .wide{display:flex}
+  #tabs .badge{position:static;margin-inline-start:auto}
+  #app{max-width:1020px;padding:28px 32px}
+  #top{padding-inline:32px}
+}
+
+/* shared pieces */
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hint{color:var(--mute);font-size:15px}
+.btn,.ghost{min-height:48px;padding:0 18px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn{border:0;background:var(--green);color:#fff}
+.ghost{border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;padding:0 14px}
+.seg{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px}
+.seg button{flex:1;min-height:46px;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.track{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--grass);border-radius:5px;transition:width .3s}
+.prog{display:grid;gap:8px}
+.prog div:first-child{display:flex;justify-content:space-between;font-weight:600}
+.alert{padding:12px 14px;border-radius:12px;font-size:15px;background:var(--warnbg);color:var(--warn)}
+.alert.bad{background:var(--badbg);color:var(--bad)}
+.alert.ok{background:var(--soft);color:var(--ink)}
+.form{display:flex;flex-wrap:wrap;gap:10px}
+.form input,.form select,.row input:not([type=checkbox]),.row select,.dt input{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:48px}
+.form input[type=text],.form input[type=search]{flex:1 1 220px}
+.empty{color:var(--mute);padding:10px 0}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:8px}
+.tag.ok{background:var(--soft);color:var(--grass)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center}
+details>summary::after{content:"+";margin-inline-start:auto;font-size:22px;padding-inline-start:12px;color:var(--mute)}
+details[open]>summary::after{content:"\2212"}
+
+/* tick rows */
+.tickrow{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.tickrow:first-child{border-top:0}
+.tickrow label{cursor:pointer;display:block}
+.tickrow b{font-weight:600;font-size:17px;display:block}
+.tickrow small{color:var(--mute);font-size:15px;display:block}
+.tickrow.on b{text-decoration:line-through;color:var(--mute)}
+input[type=checkbox]{appearance:none;width:32px;height:32px;margin:0;border:2px solid var(--mute);border-radius:10px;cursor:pointer;background:var(--card);flex:none}
+input[type=checkbox]:checked{border-color:var(--green);background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/22px no-repeat}
+.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.copies{font-size:14px;font-weight:600;color:var(--grass)}
+.dt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.tickrow details{font-size:15px;color:var(--mute)}
+.tickrow summary{font-size:14px;color:var(--grass)}
+.tickrow details>summary::after{margin-inline-start:0;font-size:18px;color:inherit}
+
+/* home */
+.hero{background:var(--green);color:#fff;border-radius:20px;padding:22px 20px;display:grid;gap:14px}
+.hero .big{font:700 clamp(34px,10vw,56px)/1.05 Sora,sans-serif}
+.hero .next{background:rgba(255,255,255,.12);border-radius:14px;padding:14px;display:grid;gap:4px}
+.hero .next small{color:#d8e8dc;font-size:15px}
+.hero .next b{font:600 20px/1.25 Sora,sans-serif}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn{background:var(--butter);color:#14201a;flex:1 1 130px}
+.hero .ghost{background:none;border-color:rgba(255,255,255,.45);color:#fff;flex:1 1 130px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);display:grid;gap:6px;align-content:start;min-height:124px}
+.tile svg{width:28px;height:28px;color:var(--grass)}
+.tile b{font:600 17px/1.2 Sora,sans-serif}
+.tile small{color:var(--mute);font-weight:500;font-size:14px}
+@media (min-width:900px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (hover:hover){.tile:hover,.nav:hover{border-color:var(--grass)}}
+
+/* papers menu, agencies */
+.nav{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);display:grid;gap:10px}
+.nav b{font:600 17px/1.25 Sora,sans-serif}
+.nav div:first-child{display:flex;justify-content:space-between;gap:12px}
+.nav span{color:var(--mute);white-space:nowrap}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.step div{display:flex;align-items:center}
+.step .ghost{width:48px;font-size:22px;padding:0}
+.step output{min-width:48px;text-align:center;font:700 22px Sora,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .txt{flex:1 1 200px;font-weight:600}
+.row.done .txt{text-decoration:line-through;color:var(--mute)}
+.row input[type=text]{flex:1 1 180px}
+.ag{display:grid;gap:8px}
+.ag h3{font-size:17px}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:14px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list small{display:block;color:var(--mute);font-size:15px}
+
+/* jobs */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+@media (min-width:900px){.chips{flex-wrap:wrap;margin:0;padding:0}}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.chip span{opacity:.7;margin-inline-start:6px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.card .top div{display:flex;gap:6px}
+.card h3{font-size:18px}
+.card .lic{color:var(--grass);font-weight:600;font-size:14px}.card .lic.bad{color:var(--bad)}
+.card .tg{font-weight:500;font-size:15px}
+.card .tg span+span{color:var(--mute);margin-inline-start:8px}
+.card .ct{font-size:15px;color:var(--mute);display:grid;gap:2px;overflow-wrap:anywhere}
+.card .act{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card .act .ghost{font-size:14px;padding:6px 8px;text-align:center}
+.card .act .btn,.card .act .applied{grid-column:1/-1}
+.card .applied{color:var(--grass);font-weight:600;min-height:48px;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg hidden style="display:none"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-trip" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="13" rx="2"/><path d="M9 8V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3M9 12v5M15 12v5"/></symbol>
+<symbol id="i-papers" viewBox="0 0 24 24"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM14 2v5h5M9 14l2 2 4-4"/></symbol>
+<symbol id="i-jobs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
+<symbol id="i-agencies" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 7h3M8 11h3M8 15h3"/></symbol>
+<symbol id="i-reminders" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</defs></svg>
 
-<style>
-#bar{position:sticky;top:0;z-index:10;background:var(--green);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-#bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
-#bar .lbl{font-family:Archivo,sans-serif;font-weight:700;font-size:15px;white-space:nowrap}
-#bar .track{flex:1 1 200px;height:14px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
-#fill{height:100%;width:0;background:var(--butter);border-radius:99px;transition:width .4s}
-#pct{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;min-width:3.2ch;text-align:end}
-#bar.done{background:#2f7a45}
-#saved{font-size:13px;opacity:.85;white-space:nowrap}
-#bar nav.wrap{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;padding-bottom:8px}
-#bar nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:6px 12px;border-radius:99px;white-space:nowrap;background:rgba(255,255,255,.1)}
-#bar nav a:hover{background:rgba(255,255,255,.22)}
-#newCount{background:var(--butter);color:#14201a;border-radius:99px;padding:0 7px;margin-inline-start:4px;font-size:12px}
-[id]{scroll-margin-top:160px}
-</style>
-<div id="bar"><div class="wrap">
-  <span class="lbl" id="count">0 of 0 done</span>
-  <div class="track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" id="track"><div id="fill"></div></div>
-  <span id="pct">0%</span>
-  <span id="saved">Saving on this device</span>
-</div>
-<nav class="wrap" aria-label="Page sections"><a href="#list">Documents</a><a href="#jobs">Jobs<span id="newCount" hidden></span></a><a href="#reminders">Reminders</a><a href="#agencies">My agencies</a><a href="#links">Visa links</a></nav>
-</div>
+<header id="top"><button id="back" aria-label="Back"><svg><use href="#i-back"/></svg></button><h1 id="title" tabindex="-1">Home</h1></header>
+<nav id="tabs" aria-label="Main menu">
+  <a href="#home"><svg><use href="#i-home"/></svg>Home</a>
+  <a href="#trip"><svg><use href="#i-trip"/></svg>My trip</a>
+  <a href="#papers"><svg><use href="#i-papers"/></svg>Papers</a>
+  <a href="#jobs"><svg><use href="#i-jobs"/></svg>Jobs<span class="badge" id="newCount" hidden></span></a>
+  <a href="#agencies"><svg><use href="#i-agencies"/></svg>Agencies</a>
+  <a href="#reminders" class="wide"><svg><use href="#i-reminders"/></svg>Reminders</a>
+  <a href="#help" class="wide"><svg><use href="#i-help"/></svg>Stay safe</a>
+</nav>
 
-<style>
-header{background:var(--green);color:#fff;padding:28px 0 30px}
-header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
-header p{margin:10px 0 0;max-width:62ch;color:#d8e8dc}
-.flags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.flags span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:99px;font-size:14px}
-.agn{margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(0,0,0,.18);padding:14px 16px;border-radius:14px}
-.agn b{font-family:Archivo,sans-serif;font-size:17px}
-.step{display:flex;align-items:center;border-radius:12px;overflow:hidden;background:#fff;color:#14201a}
-.step button{width:44px;height:44px;border:0;background:#fff;font-size:22px;font-weight:700}
-.step button:hover{background:#eef3ef}
-.step output{min-width:44px;text-align:center;font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
-.agn small{color:#d8e8dc;font-size:14px;flex:1 1 220px}
-</style>
-<header><div class="wrap">
-  <h1>Dairy farm job in Europe: my documents</h1>
-  <p>Tick each item when it's ready. The bar at the top fills as you go. Copy counts below change with how many agencies you apply to.</p>
-  <div class="flags"><span>Czech Republic</span><span>Hungary</span><span>Slovenia</span><span>Slovakia</span></div>
-  <div class="agn">
-    <b>Agencies I'm applying to</b>
-    <div class="step"><button id="minus" aria-label="Fewer agencies">−</button><output id="nOut">3</output><button id="plus" aria-label="More agencies">+</button></div>
-    <small>We recommend 3 to 5 licensed agencies. More than that is hard to follow up and costs more in copies.</small>
+<main id="app">
+<section data-page="home">
+  <div class="hero" id="hero"></div>
+  <div class="tiles" id="tiles"></div>
+  <div id="alerts" aria-live="polite" style="display:grid;gap:10px"></div>
+</section>
+
+<section data-page="trip" hidden>
+  <div class="box" style="display:grid;gap:12px">
+    <label class="step" for="tripDate"><b>What day do I leave?</b><span class="form"><input type="date" id="tripDate"></span></label>
+    <b>Where is the training?</b>
+    <div class="seg" id="tripWhere"><button type="button" data-where="ph">In the Philippines</button><button type="button" data-where="ab">Abroad</button></div>
   </div>
-</div></header>
-
-<style>
-#alerts{padding:20px 16px 4px}
-.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-bottom:10px;font-size:15px;background:var(--warnbg);color:var(--warn);border-inline-start:5px solid var(--butter)}
-.alert.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
-.alert.ok{background:var(--card);color:var(--ink);border-color:var(--grass)}
-.alert b{font-weight:600}
-</style>
-<section class="wrap" id="alerts" aria-live="polite"></section>
-
-<style>
-.sec{padding:22px 0 6px}
-.sec h2{font-size:24px;display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
-.sec h2 small{font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
-.sec h2 small.full{color:var(--grass)}
-.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
-.item input[type=checkbox]{width:28px;height:28px;margin:8px;accent-color:var(--grass);cursor:pointer}
-.item .nm{font-weight:600;font-size:17px;cursor:pointer}
-.item.on .nm{text-decoration:line-through;color:var(--mute)}
-.item .ds{color:var(--mute);font-size:15px;margin-top:2px}
-.item .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px}
-.copies{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px;font-weight:600}
-.copies::before{content:"Prepare: ";font-weight:400;color:var(--mute)}
-.dt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.dt input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;min-height:40px}
-.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px}
-.tag.ok{background:var(--card);color:var(--grass)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
-</style>
-<main class="wrap" id="list"></main>
-
-<style>
-.tool{padding:28px 16px 6px}
-.tool h2{font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px}
-.tool p.hint{color:var(--mute);font-size:15px;margin:8px 0 12px}
-.form{display:flex;flex-wrap:wrap;gap:10px}
-.form input,.form select,.row input,.row select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px}
-.form input[type=text]{flex:1 1 220px}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--green);color:#fff;font-weight:600}
-.ghost{min-height:44px;min-width:44px;border:1px solid var(--line);background:transparent;border-radius:10px;font-size:14px;padding:0 12px}
-.rows{margin-top:12px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.row .txt{flex:1 1 200px;font-weight:500}
-.row.done .txt{text-decoration:line-through;color:var(--mute)}
-.row input[type=text]{flex:1 1 180px}
-.empty{color:var(--mute);font-size:15px;padding:10px 0}
-</style>
-<section class="wrap tool" id="reminders">
-  <h2>My reminders</h2>
-  <p class="hint">Add a date, such as an agency interview or an NBI appointment. Reminders that are due within 7 days, or overdue, appear at the top of the page. Tap a suggestion to fill it in, then pick the date.</p>
-  <div class="form" id="remSuggest" style="margin-bottom:10px"></div>
-  <form class="form" id="remForm">
-    <input type="text" id="remText" placeholder="e.g. Bring originals to agency interview" aria-label="Reminder" required>
-    <input type="date" id="remDate" aria-label="Reminder date" required>
-    <button class="btn" type="submit">Add reminder</button>
-  </form>
-  <div class="rows" id="remList"></div>
+  <div id="tripList" style="display:grid;gap:14px"></div>
 </section>
 
-<section class="wrap tool" id="agencies">
-  <h2>My agencies</h2>
-  <p class="hint">Write down where you applied and which originals each agency is holding, so nothing gets lost. Tap “I applied” on a job card to add it here with its license and phone, or type a name below.</p>
-  <form class="form" id="agForm">
-    <input type="text" id="agName" placeholder="Agency name" aria-label="Agency name" list="agNames" required><datalist id="agNames"></datalist>
-    <select id="agCountry" aria-label="Country"><option>Czech Republic</option><option>Hungary</option><option>Slovenia</option><option>Slovakia</option></select>
-    <button class="btn" type="submit">Add agency</button>
-  </form>
-  <div class="rows" id="agList"></div>
-  <h3 style="margin-top:24px;font-size:19px">Agencies you asked about (checked 14 Dec 2026)</h3>
-  <ul class="links">
-    <li><b>1. NYD International Placement Agency Inc</b> <button type="button" class="ghost" data-addag="NYD INTERNATIONAL PLACEMENT AGENCY INC|Hungary">+ Add to my list</button><small><b style="color:var(--grass)">Best dairy match on your list.</b> Valid license DMW-209-LB-11162023-R, until Aug 2029. Hungary: dairy farm worker, farm worker/calving helper, animal keeper, animal husbandry worker, pig farm. No website on DMW file. GF1 &amp; Unit 802 Manila Luxury Condominium, Pearl Drive cor Gold Loop, Ortigas. 8429-8227, nyd.international@yahoo.com.</small></li>
-    <li><b>2. Key's Placement, Inc.</b> <button type="button" class="ghost" data-addag="KEY'S PLACEMENT, INC.|Hungary">+ Add to my list</button> · <a href="https://www.keysplacement.com/" target="_blank" rel="noopener">keysplacement.com</a><small>Valid license DMW-840-LB-10022026-R, until Sep 2032. <b>No dairy or cattle jobs.</b> Hungary: only general farm work (agricultural worker, farm machine operator, gardener), mostly hotel and factory jobs. Unit 28-29 3/F SCG Bldg, 1610 F. Agoncillo St cor Pedro Gil, Manila. 02-8658-9619, info@keysplacement.com.</small></li>
-    <li><b>3. Peridot International Resources, Inc.</b> <button type="button" class="ghost" data-addag="PERIDOT INTERNATIONAL RESOURCES, INC.|Hungary">+ Add to my list</button> · <a href="https://www.oneperidot.yolasite.com/" target="_blank" rel="noopener">oneperidot.yolasite.com</a><small>Valid license DMW-750-LB-06042026-R, until Aug 2032. Hungary: animal caretaker, animal farm worker, livestock, pig and poultry farm jobs. <b>No dairy job right now.</b> 1845 Dian cor Boyle Sts. 0999 889 9242, peridot.intl.resources@gmail.com.</small></li>
-    <li><b>4. ABBA Personnel Services Inc</b> <button type="button" class="ghost" data-addag="ABBA PERSONNEL SERVICES INC|Hungary">+ Add to my list</button> · <a href="https://www.abba.ph/" target="_blank" rel="noopener">abba.ph</a> · <a href="https://www.facebook.com/abbapsiph" target="_blank" rel="noopener">Facebook page you found</a><small>Valid license DMW-357-LB-05232024-R-AOE, until Jun 2030. <b>No job orders at all in Czech Republic, Hungary, Slovakia or Slovenia right now.</b> DMW lists abba.ph as its official site, so check a Facebook offer also appears there. UG01-UG02 North Podium, Pioneer Corporate Center, Pioneer St. (02) 8584-8215, recruitment@abba.ph.</small></li>
-    <li><b>5. JEDI Placement Agency Inc</b> <button type="button" class="ghost" data-addag="JEDI PLACEMENT AGENCY INCORPORATED (FOR GUILLEN MGT &amp; SVCS INC)|Hungary">+ Add to my list</button> · <a href="https://www.jediplacement.com/" target="_blank" rel="noopener">jediplacement.com</a><small>Hungary: farmer dairy, tractor operator, agricultural worker. <b style="color:var(--bad)">Its license date (27 Nov 2026) has passed,</b> even though DMW still shows it as valid (DMW-090-LB-04272023-R). Ask for proof of renewal before you pay or sign anything. 2/F 1455 Leon Guinto St. 0939 933 9141, marketing@jediph.com.</small></li>
-    <li><b>Andrews and Principalia</b><small>Both have valid DMW licenses and dairy job orders (Andrews: Hungary. Principalia: Slovakia). Find them in Jobs and tap “I applied”. For Principalia, only trust principalia.com, the site DMW has on file.</small></li>
-    <li><a href="https://www.fmwhri.8m.com/" target="_blank" rel="noopener">FMW Human Resources International Corp</a><small>Valid license DMW-042-LB-03072023-R, but it <b>expires 23 Mar 2027</b>: check it is renewed before you pay or sign anything. In these 4 countries it only has Slovenia truck driver and mechanic jobs, no farm jobs. Rooms 403-404 Doña Felisa Syjuco Bldg, Remedios St cor Taft Ave. 0915 180 5365.</small></li>
-    <li><a href="https://www.abba.ph/" target="_blank" rel="noopener">ABBA Personnel Services Inc</a> · <a href="https://www.facebook.com/abbapsiph" target="_blank" rel="noopener">Facebook page you found</a><small>Valid license DMW-357-LB-05232024-R-AOE, until Jun 2030. DMW lists abba.ph as its official site, so check that a Facebook offer also appears there. No job orders in Czech Republic, Hungary, Slovakia or Slovenia right now. UG01-UG02 North Podium, Pioneer Corporate Center, Pioneer St. (02) 8584-8215, recruitment@abba.ph.</small></li>
-    <li><b>"Global Placement": no agency with that exact name.</b><small>Melvar Global Placement is delisted and Trans-Global Placement is cancelled: avoid both. Valid agencies with similar names: Nansei Teikoku Global Placement (no farm jobs in these countries), Grand Placement & General Services (Hungary animal and poultry jobs, <a href="https://grandplacement.com" target="_blank" rel="noopener">grandplacement.com</a>), and Magsaysay Global Services (Hungary dairy milker jobs, <a href="https://magsaysayglobal.com" target="_blank" rel="noopener">magsaysayglobal.com</a>). Ask your contact for the exact name and license number, then check it on DMW.</small></li>
-    </ul>
+<section data-page="papers" hidden>
+  <div id="papersMenu" style="display:grid;gap:12px"></div>
+  <div class="box step" id="copiesBox"><b>How many agencies will I apply to?<small class="hint" style="display:block;font-weight:400">3 to 5 is best. This sets how many copies to make.</small></b>
+    <div><button class="ghost" id="minus" aria-label="Fewer agencies">−</button><output id="nOut">3</output><button class="ghost" id="plus" aria-label="More agencies">+</button></div></div>
+  <div class="box" id="list" hidden></div>
 </section>
 
-<style>
-.ticker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 2px;font-size:15px}
-.ticker b{font-family:Archivo,sans-serif;font-size:17px}
-.ticker .dot{width:10px;height:10px;border-radius:50%;background:var(--grass);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-#jobRefresh{color:var(--mute);font-variant-numeric:tabular-nums}
-.form input[type=search]{flex:1 1 260px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
-.chip span{opacity:.65;font-weight:500;margin-inline-start:6px}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px}
-.card{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.card .top div{display:flex;gap:6px}
-.card h3{font-size:17px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card .lic{color:var(--grass);font-weight:600;font-size:14px}
-.card .lic.bad{color:var(--bad)}
-.card .tg{display:flex;flex-wrap:wrap;gap:6px}
-.card .tg span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mute)}
-.card .ct{font-size:14px;color:var(--mute);display:grid;gap:2px;overflow-wrap:anywhere}
-.card .ct a{color:var(--grass);font-weight:500}
-.card .act{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px}
-.card .act a{color:inherit;font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
-.card .act a:hover{color:var(--grass)}
-.card .act .ghost{min-height:36px;margin-inline-start:auto}
-.card .act .applied{margin-inline-start:auto;color:var(--grass);font-weight:600;font-size:14px;align-self:center}
-.links{margin:12px 0 0;padding:0;list-style:none}
-.links li{padding:10px 0;border-bottom:1px solid var(--line)}
-.links a{color:var(--grass);font-weight:600}
-.links small{display:block;color:var(--mute);font-size:14px}
-</style>
-<section class="wrap tool" id="jobs">
-  <h2>Farm jobs in these 4 countries</h2>
-  <div class="ticker" aria-live="polite"><span class="dot"></span><b id="jobTotal"></b><span id="jobRefresh"></span></div>
-  <p class="hint" id="jobsInfo"></p>
+<section data-page="jobs" hidden>
+  <div><h2 id="jobTotal" style="font-size:24px"></h2><p class="hint" id="jobRefresh" style="font-variant-numeric:tabular-nums"></p></div>
   <div class="form">
-    <input type="search" id="jobQ" placeholder="Search jobs or agencies (commas = any)" aria-label="Search jobs">
+    <input type="search" id="jobQ" placeholder="Search jobs or agencies" aria-label="Search jobs">
     <select id="jobSort" aria-label="Sort jobs"><option value="new">Newest first</option><option value="country">By country</option><option value="agency">By agency</option></select>
   </div>
   <div class="chips" id="jobChips"></div>
+  <div class="alert" id="jobWarn" hidden></div>
   <div class="cards" id="jobList"></div>
+  <details class="box"><summary>How this list works</summary><p class="hint" id="jobsInfo"></p></details>
 </section>
 
-<section class="wrap tool" id="links">
-  <h2>Government and visa links</h2>
-  <ul class="links">
-    <li><a href="https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx" target="_blank" rel="noopener">DMW job orders and agency license check</a><small>The government list. If a job or agency is not here, don't apply and don't pay.</small></li>
+<section data-page="agencies" hidden>
+  <div class="seg" id="agSeg"><button type="button" data-seg="mine">I applied</button><button type="button" data-seg="known">Checked for me</button></div>
+  <div id="agMine" style="display:grid;gap:14px">
+    <div class="box" id="agList"></div>
+    <form class="box form" id="agForm">
+      <b style="flex:1 1 100%">Add an agency</b>
+      <input type="text" id="agName" placeholder="Agency name" aria-label="Agency name" list="agNames" required><datalist id="agNames"></datalist>
+      <select id="agCountry" aria-label="Country"><option>Czech Republic</option><option>Hungary</option><option>Slovenia</option><option>Slovakia</option></select>
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </div>
+  <div id="agKnown" class="cards" hidden></div>
+</section>
+
+<section data-page="reminders" hidden>
+  <form class="box form" id="remForm">
+    <b style="flex:1 1 100%">Add a reminder</b>
+    <input type="text" id="remText" placeholder="What do I need to do?" aria-label="Reminder" required>
+    <input type="date" id="remDate" aria-label="Reminder date" required>
+    <button class="btn" type="submit">Add</button>
+    <details style="flex:1 1 100%"><summary>Ideas</summary><div class="form" id="remSuggest"></div></details>
+  </form>
+  <div class="box" id="remList"></div>
+  <p class="hint">Anything due in 7 days shows on your Home screen when you open the app.</p>
+</section>
+
+<section data-page="help" hidden>
+  <div class="box"><h2 style="font-size:20px;margin-bottom:6px">My safety rules</h2>
+  <ul class="list"><li>Get apostilles only after a job offer. All four countries are in the Apostille Convention, but the date limits are strict: Slovakia accepts documents up to 90 days old, the Czech Republic up to 180 days.</li>
+    <li>Never let an agency keep your passport. Holding it is illegal recruitment under RA 10022. Ask for a receipt for every original you hand over.</li>
+    <li>Only apply to jobs you can find on the DMW job order list. In March 2026 DMW shut down an agency charging P120,000 to P150,000 for fake Hungary and Czech farm jobs.</li>
+    <li>Placement fees are illegal for Czech, Hungary and Slovakia jobs under those countries' laws, and Philippine rules ban fees where the destination bans them. If an agency asks for a placement fee, report it to DMW. For any other cost, get an official receipt.</li>
+    <li>Hungary closed its "guest worker" permit to new applicants on 6 June 2026. Agencies still recruit for Hungary under the "residence permit for employment". Ask which permit they will file.</li>
+    <li>As of December 2026 the DMW list has no farm job orders for Slovenia. Be careful with anyone offering a Slovenia farm job.</li>
+    <li>Requirements change. Before you pay for anything, ask each agency for its written checklist for the specific employer.</li></ul></div>
+  <div class="box"><h2 style="font-size:20px;margin-bottom:6px">Official websites</h2>
+  <ul class="list"><li><a href="https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx" target="_blank" rel="noopener">DMW job orders and agency license check</a><small>The government list. If a job or agency is not here, don't apply and don't pay.</small></li>
     <li><a href="https://www.workabroad.ph/search-jobs/k/dairy/t/any/b/landbased" target="_blank" rel="noopener">WorkAbroad.ph: dairy jobs</a> · <a href="https://www.workabroad.ph/search-jobs/k/farm%20worker/t/any/b/landbased" target="_blank" rel="noopener">farm worker jobs</a> · <a href="https://www.workabroad.ph/search-jobs/k/czech/t/any/b/landbased" target="_blank" rel="noopener">Czech jobs</a><small>Job ads from licensed agencies. Always check the agency's license on DMW too.</small></li>
     <li><a href="https://peos.dmw.gov.ph" target="_blank" rel="noopener">PEOS online seminar (free)</a><small>Required before you apply as a first-time OFW.</small></li>
     <li><a href="https://appointment.apostille.gov.ph" target="_blank" rel="noopener">DFA apostille appointment</a><small>P100 regular (5 working days) or P200 express (2 working days), plus the P200 booking fee.</small></li>
     <li><a href="https://mzv.gov.cz/manila/en/visa_and_consular_services/visa_information/economic_migration_programs/economic_migration_programs_and_quotas.html" target="_blank" rel="noopener">Czech Embassy Manila: Qualified Worker program</a><small>Filipino workers apply through VFS Global Makati under a yearly quota.</small></li>
     <li><a href="https://www.vfsglobal.com/one-pager/hungary/philippines/english/index.html" target="_blank" rel="noopener">Hungary visa (VFS Makati or Cebu)</a><small>The "guest worker" permit closed to new applicants on 6 June 2026. Ask for the "residence permit for employment" instead.</small></li>
     <li><a href="https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/employed-worker-slovakia_en" target="_blank" rel="noopener">Slovakia work permit rules (EU portal)</a><small>Filipinos apply in person at the Slovak Embassy in Jakarta. Documents must be no older than 90 days.</small></li>
-    <li><a href="https://infotujci.si/en/vsebina/non-eu-citizens/temporary-residence-permit/based-on-employment/enotno-dovoljenje-za-prebivanje-in-delo-drzavljanov-tretjih-drzav/" target="_blank" rel="noopener">Slovenia single permit (info for foreigners)</a><small>Slovenia has an embassy in Manila since 2025.</small></li>
-  </ul>
-
+    <li><a href="https://infotujci.si/en/vsebina/non-eu-citizens/temporary-residence-permit/based-on-employment/enotno-dovoljenje-za-prebivanje-in-delo-drzavljanov-tretjih-drzav/" target="_blank" rel="noopener">Slovenia single permit (info for foreigners)</a><small>Slovenia has an embassy in Manila since 2025.</small></li></ul></div>
+  <div class="box step"><span class="hint" id="saved">Saving on this device</span><button class="ghost" id="reset">Clear all ticks</button></div>
 </section>
-
-<style>
-footer{margin-top:36px;background:var(--card);padding:22px 0 40px;font-size:14px;color:var(--mute)}
-footer ul{margin:8px 0 0;padding-inline-start:20px}
-#reset{margin-top:14px}
-</style>
-<footer><div class="wrap">
-  <b style="color:var(--ink)">Always remember</b>
-  <ul>
-    <li>Get apostilles only after a job offer. All four countries are in the Apostille Convention, but the date limits are strict: Slovakia accepts documents up to 90 days old, the Czech Republic up to 180 days.</li>
-    <li>Never let an agency keep your passport. Holding it is illegal recruitment under RA 10022. Ask for a receipt for every original you hand over.</li>
-    <li>Only apply to jobs you can find on the DMW job order list. In March 2026 DMW shut down an agency charging P120,000 to P150,000 for fake Hungary and Czech farm jobs.</li>
-    <li>Placement fees are illegal for Czech, Hungary and Slovakia jobs under those countries' laws, and Philippine rules ban fees where the destination bans them. If an agency asks for a placement fee, report it to DMW. For any other cost, get an official receipt.</li>
-    <li>Hungary closed its "guest worker" permit to new applicants on 6 June 2026. Agencies still recruit for Hungary under the "residence permit for employment". Ask which permit they will file.</li>
-    <li>As of December 2026 the DMW list has no farm job orders for Slovenia. Be careful with anyone offering a Slovenia farm job.</li>
-    <li>Requirements change. Before you pay for anything, ask each agency for its written checklist for the specific employer.</li>
-  </ul>
-  <button class="ghost" id="reset">Clear all ticks</button>
-</div></footer>
+</main>
 
 <script src="jobs-feed.js"></script>
 <script>
@@ -317,31 +338,20 @@ function status(it){
 }
 
 function renderList(){
-  const N=st.n;
-  $('list').innerHTML=SECS.map(s=>{
-    const done=s.items.filter(i=>st.checks[i.id]).length;
-    return `<section class="sec"><h2>${esc(s.t)}<small class="${done===s.items.length?'full':''}">${done} / ${s.items.length}</small></h2>`+
-    s.items.map(i=>{
-      const on=!!st.checks[i.id];const sx=i.date?status(i):null;
-      return `<div class="item ${on?'on':''}"><input type="checkbox" id="c_${i.id}" data-id="${i.id}" ${on?'checked':''}>
-      <div><label class="nm" for="c_${i.id}">${esc(i.n)}</label>${i.d?`<div class="ds">${esc(i.d)}</div>`:''}
-      <div class="meta"><span class="copies">${esc(i.c(N))}</span>
-      ${i.date?`<label class="dt">${i.date==='exp'?'Expires':'Issued'} <input type="date" data-date="${i.id}" value="${esc(st.dates[i.id]||'')}"></label>`:''}
-      ${sx?`<span class="tag ${sx.k}">${esc(sx.m)}</span>`:''}</div></div></div>`}).join('')+`</section>`}).join('');
+  const N=st.n,menu=sub<0;
+  $('papersMenu').hidden=$('copiesBox').hidden=!menu;$('list').hidden=menu;
+  $('papersMenu').innerHTML=SECS.map((s,n)=>{const c=tally(s.items);return `<a class="nav" href="#papers-${n}"><div><b>${n+1}. ${esc(s.t)}</b><span>${c.d===c.n?'Done':c.d+' of '+c.n}</span></div>${bar(c)}</a>`}).join('');
+  if(menu)return;
+  $('list').innerHTML=SECS[sub].items.map(i=>{const sx=i.date?status(i):null;
+    return row(i,`<span class="copies">${esc(i.c(N))}</span>`,
+      (i.date?`<div class="meta"><label class="dt">${i.date==='exp'?'Expires':'Issued'} <input type="date" data-date="${i.id}" value="${esc(st.dates[i.id]||'')}"></label>${sx?`<span class="tag ${sx.k}">${esc(sx.m)}</span>`:''}</div>`:'')+
+      (i.d?`<details><summary>Tips</summary>${esc(i.d)}</details>`:''))}).join('');
 }
 
-function renderBar(){
-  const done=ALL.filter(i=>st.checks[i.id]).length,p=Math.round(done/ALL.length*100);
-  $('fill').style.width=p+'%';$('pct').textContent=p+'%';
-  $('count').textContent=p===100?'All documents complete!':`${done} of ${ALL.length} done`;
-  $('track').setAttribute('aria-valuenow',p);
-  $('bar').classList.toggle('done',p===100);
-}
 
 function renderAlerts(){
   const out=[],t=today();
   ALL.forEach(i=>{if(!i.date)return;const s=status(i);if(s&&s.k!=='ok')out.push({k:s.k,m:`<b>${esc(i.n)}:</b> ${esc(s.m)}`})});
-  if(!st.dates.nbi)out.push({k:'warn',m:'<b>NBI clearance:</b> add the date it was issued so the page can tell you when it’s too old.'});
   st.rem.filter(r=>!r.done).forEach(r=>{const d=parse(r.date);if(!d)return;const left=days(t,d);
     if(left<0)out.push({k:'bad',m:`<b>Overdue (${esc(fmt(d))}):</b> ${esc(r.text)}`});
     else if(left<=7)out.push({k:'warn',m:`<b>${left===0?'Today':left===1?'Tomorrow':'In '+left+' days'}:</b> ${esc(r.text)}`});});
@@ -349,13 +359,13 @@ function renderAlerts(){
   if(fresh.length)out.unshift({k:'ok',m:`<b>${fresh.length} new dairy/cattle job${fresh.length>1?'s':''} this week:</b> ${esc(fresh.slice(0,2).map(j=>j.title+' ('+j.country+')').join(', '))}${fresh.length>2?' and more':''}. <a href="#jobs">See jobs</a>`});
   const done=ALL.filter(i=>st.checks[i.id]).length;
   if(done===ALL.length)out.unshift({k:'ok',m:'<b>Completed!</b> Every document is ready. Good luck with your deployment.'});
-  $('alerts').innerHTML=out.length?out.map(a=>`<div class="alert ${a.k}"><span>${a.m}</span></div>`).join(''):`<div class="alert ok">No reminders due. Keep going.</div>`;
+  $('alerts').innerHTML=out.length?out.map(a=>`<div class="alert ${a.k}"><span>${a.m}</span></div>`).join(''):'';
 }
 
 function renderRem(){
   const r=[...st.rem].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   $('remList').innerHTML=r.length?r.map(x=>{const d=parse(x.date);return `<div class="row ${x.done?'done':''}">
-    <input type="checkbox" data-remdone="${x.id}" ${x.done?'checked':''} aria-label="Done" style="width:26px;height:26px;accent-color:var(--grass)">
+    <input type="checkbox" data-remdone="${x.id}" ${x.done?'checked':''} aria-label="Done" >
     <span class="txt">${esc(x.text)}</span><span class="tag ok">${d?esc(fmt(d)):''}</span>
     <button class="ghost" data-remdel="${x.id}" aria-label="Delete reminder">Delete</button></div>`}).join(''):'<div class="empty">No reminders yet.</div>';
 }
@@ -367,7 +377,7 @@ function renderAg(){
       <small style="display:block;font-weight:400;color:var(--mute)">${i.status?`<span style="color:${/^Valid/.test(i.status)?'var(--grass)':'var(--bad)'}">${esc(i.status)} ${esc(i.license||'')}</span>`:'Not in the jobs list: check the license on DMW'}${i.phone?' · '+esc(i.phone):''}</small></span>
     <select data-agstat="${a.id}" aria-label="Status">${STAT.map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select>
     <input type="text" data-agorig="${a.id}" value="${esc(a.orig||'')}" placeholder="Originals they hold (e.g. PSA birth cert)" aria-label="Originals held">
-    <button class="ghost" data-agdel="${a.id}" aria-label="Delete agency">Delete</button></div>`}).join(''):'<div class="empty">No agencies added yet. Tap “I applied” on a job card, or type a name below.</div>';
+    <button class="ghost" data-agdel="${a.id}" aria-label="Delete agency">Delete</button></div>`}).join(''):'<div class="empty">No agencies added yet. Tap “I applied” on a job, or add one below.</div>';
 }
 
 let FEED=window.JOBS_FEED||null,jCountry='',jDairy=true,lastPull=0;
@@ -375,7 +385,7 @@ const COUNTRIES=['Czech Republic','Hungary','Slovakia','Slovenia'],EVERY=3*36e5;
 const tc=s=>s.toLowerCase().replace(/(^|[\s(\/.-])(\w)/g,(m,a,b)=>a+b.toUpperCase());
 const added=j=>{if(j.first==='0000-00-00')return'On the list';const d=days(parse(j.first),today());return d<1?'Added today':d===1?'Added yesterday':`Added ${d} days ago`};
 // Re-read jobs-feed.js (a <script> works on file:// where fetch does not) so the page picks up the 3-hourly check without a manual refresh.
-function reloadFeed(){const s=document.createElement('script');s.src='jobs-feed.js?t='+Date.now();s.onload=()=>{if(window.JOBS_FEED&&window.JOBS_FEED.checked!==FEED?.checked){FEED=window.JOBS_FEED;renderJobs();renderAlerts()}s.remove()};s.onerror=()=>s.remove();document.head.append(s)}
+function reloadFeed(){const s=document.createElement('script');s.src='jobs-feed.js?t='+Date.now();s.onload=()=>{if(window.JOBS_FEED&&window.JOBS_FEED.checked!==FEED?.checked){FEED=window.JOBS_FEED;renderJobs();renderAlerts();renderHome()}s.remove()};s.onerror=()=>s.remove();document.head.append(s)}
 const PC=location.protocol==='file:'; // PC copy is fed by this computer's checker, the online copy by GitHub
 if(!PC&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 function tick(){
@@ -392,7 +402,10 @@ function renderJobs(){
   $('newCount').hidden=!fresh.size;$('newCount').textContent=fresh.size;
   if(!FEED){$('jobTotal').textContent='No job data yet';$('jobsInfo').textContent='The job checker has not run yet. It runs by itself every 3 hours once it is set up.';$('jobList').innerHTML='';return}
   const ch=new Date(FEED.checked),stale=Date.now()-ch>2*864e5;
-  $('jobsInfo').innerHTML=`From the DMW job order list and WorkAbroad.ph, checked every 3 hours${PC?' and each time you log in':''}. Last check: <b>${esc(ch.toLocaleString())}</b>.${PC?' Want fresh results now? Double-click <b>Check dairy jobs now</b> on your Desktop; this list updates by itself about a minute later.':''}${stale?' <b style="color:var(--bad)">The checker has not run for 2+ days. '+(PC?'Turn on your computer or check the scheduled task.':'Check the dairy-job-checker Actions tab on GitHub.')+'</b>':''}${FEED.errors.length?' Problem on last check: '+esc(FEED.errors.join('; ')):''}${FEED.jobs.some(j=>j.src==='WorkAbroad.ph')?'':' WorkAbroad.ph has no farm jobs in these 4 countries right now, so every job below is from DMW.'} DMW lists only the position and agency, not a full ad: use "Find the job ad" or call the agency. <b>Listed on DMW does not always mean still hiring.</b> Call the agency, and ask which permit they will file.`;
+  $('jobsInfo').innerHTML=`From the DMW job order list and WorkAbroad.ph, checked every 3 hours${PC?' and each time you log in':''}. Last check: <b>${esc(ch.toLocaleString())}</b>.${PC?' Want fresh results now? Double-click <b>Check dairy jobs now</b> on your Desktop; this list updates by itself about a minute later.':''}`;
+  const warn=`${stale?'<b>The checker has not run for 2+ days. '+(PC?'Turn on your computer or check the scheduled task.':'Check the dairy-job-checker Actions tab on GitHub.')+'</b>':''}${FEED.errors.length?' Problem on last check: '+esc(FEED.errors.join('; ')):''}`;
+  $('jobWarn').hidden=!warn;$('jobWarn').innerHTML=warn;
+  $('jobsInfo').innerHTML+=`${FEED.jobs.some(j=>j.src==='WorkAbroad.ph')?'':' WorkAbroad.ph has no farm jobs in these 4 countries right now, so every job below is from DMW.'} DMW lists only the position and agency, not a full ad: use "Find the job ad" or call the agency. <b>Listed on DMW does not always mean still hiring.</b> Call the agency, and ask which permit they will file.`;
   $('agNames').innerHTML=[...new Set(FEED.jobs.map(j=>j.agency))].map(a=>`<option value="${esc(a)}">`).join('');
   const qs=$('jobQ').value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
   const base=FEED.jobs.filter(j=>(!jDairy||DAIRY.test(j.title))&&(!qs.length||qs.some(q=>(j.title+' '+j.agency).toLowerCase().includes(q))));
@@ -406,12 +419,12 @@ function renderJobs(){
     <div class="tg"><span>${esc(j.agency?tc(j.agency):'Agency not shown')}</span>${j.orders>1?`<span>${j.orders} job orders</span>`:''}</div>
     ${j.phone||j.email||j.web?`<div class="ct">${j.phone?`<span>Phone: ${esc(j.phone)}</span>`:''}${j.email?`<span>Email: ${esc(j.email)}</span>`:''}${j.web?`<a href="${esc(j.web)}" target="_blank" rel="noopener">${esc(j.web.replace(/^https?:\/\/(www\.)?|\/$/g,''))}</a>`:''}${j.address?`<span>${esc(tc(j.address))}</span>`:''}</div>`:''}
     <div class="act">${j.src==='DMW'
-      ?`<a href="https://www.google.com/search?q=${encodeURIComponent(`"${j.agency.split('(')[0].trim()}" ${j.title} ${j.country}`)}" target="_blank" rel="noopener">Find the job ad ↗</a><a href="${esc(j.url)}" target="_blank" rel="noopener" data-copy="${esc(j.title)}">Verify on DMW ↗</a>`
-      :`<a href="${esc(j.url)}" target="_blank" rel="noopener">View on WorkAbroad.ph ↗</a>`}
-      ${st.ag.some(a=>a.name===j.agency&&a.country===j.country)?'<span class="applied">✓ In My agencies</span>':`<button type="button" class="ghost" data-apply="${esc(j.key)}">I applied</button>`}</div></article>`).join(''):`<div class="empty">No ${jDairy?'dairy or cattle ':''}jobs${jCountry?' in '+esc(jCountry):''}${qs.length?' matching your search':''} right now. You will get a notification when one appears.</div>`;
+      ?`<a href="https://www.google.com/search?q=${encodeURIComponent(`"${j.agency.split('(')[0].trim()}" ${j.title} ${j.country}`)}" class="ghost" target="_blank" rel="noopener">Find the job ad ↗</a><a href="${esc(j.url)}" target="_blank" rel="noopener" class="ghost" data-copy="${esc(j.title)}">Verify on DMW ↗</a>`
+      :`<a href="${esc(j.url)}" class="ghost" style="grid-column:1/-1" target="_blank" rel="noopener">View on WorkAbroad.ph ↗</a>`}
+      ${st.ag.some(a=>a.name===j.agency&&a.country===j.country)?'<span class="applied">Added to Agencies</span>':`<button type="button" class="btn" data-apply="${esc(j.key)}">I applied</button>`}</div></article>`).join(''):`<div class="empty">No ${jDairy?'dairy or cattle ':''}jobs${jCountry?' in '+esc(jCountry):''}${qs.length?' matching your search':''} right now. You will get a notification when one appears.</div>`;
   tick();
 }
-function renderAll(){$('nOut').textContent=st.n;renderBar();renderAlerts();renderList();renderRem();renderAg();renderJobs()}
+function renderAll(){$('nOut').textContent=st.n;renderAlerts();renderList();renderRem();renderAg();renderJobs();renderTrip();renderHome()}
 
 let db=null,timer=null;
 function save(){
@@ -421,7 +434,7 @@ function save(){
   clearTimeout(timer);
   timer=setTimeout(()=>{db.doc('progress/main').set({json:JSON.stringify(st),at:Date.now()}).then(()=>{$('saved').textContent='Saved'}).catch(()=>{$('saved').textContent='Saved on this device only'})},700);
 }
-function change(){renderAll();save()}
+function change(){const f=document.activeElement?.id;renderAll();if(f)$(f)?.focus({preventScroll:true});save()}
 
 document.addEventListener('change',e=>{
   const t=e.target,ds=t.dataset;
@@ -435,7 +448,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.remdel){st.rem=st.rem.filter(x=>x.id!==ds.remdel);change()}
   else if(ds.agdel){st.ag=st.ag.filter(x=>x.id!==ds.agdel);change()}
-  else if(ds.addag){const[name,country]=ds.addag.split('|');if(!st.ag.some(a=>a.name===name))st.ag.push({id:'a'+Date.now(),name,country,status:'Applied',orig:''});change();$('agencies').scrollIntoView()}
+  else if(ds.addag){const[name,country]=ds.addag.split('|');if(!st.ag.some(a=>a.name===name))st.ag.push({id:'a'+Date.now(),name,country,status:'Applied',orig:''});change();seg('mine');scrollTo(0,0)}
+  else if(ds.done){st.checks[ds.done]=true;change()}
+  else if(ds.where){trip().where=ds.where;change()}
+  else if(ds.seg)seg(ds.seg);
 });
 $('minus').onclick=()=>{if(st.n>1){st.n--;change()}};
 $('plus').onclick=()=>{if(st.n<10){st.n++;change()}};
@@ -457,6 +473,125 @@ let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear all ticks';setTimeout(()=>{armed=false;$('reset').textContent='Clear all ticks'},4000);return}
   st.checks={};armed=false;$('reset').textContent='Clear all ticks';change()};
 
+// where: 'ph' = only for training in the Philippines, 'ab' = only abroad, none = both
+const TRIP=[
+{t:'Do now',items:[
+ {id:'t_farm',n:'Message the farm or school',d:'Ask: What is the exact address? What time do I arrive? Who will meet me? What do I bring?'},
+ {id:'t_visa',w:'ab',n:'Check my visa',d:'It must match training or work. A tourist visa is not for farm training.'},
+ {id:'t_pass',w:'ab',n:'Check my passport date',d:'It should have 6 months or more left.'},
+ {id:'t_ofw',w:'ab',n:'Ask: will the farm pay me?',d:'If yes, it is a job. I need a DMW contract and an OFW Pass (the new OEC, the exit pass for workers). My agency helps me get these.'},
+ {id:'t_etravel',w:'ab',n:'Register on eTravel',d:'It is free. It opens 72 hours before the flight. Finish it at least 3 hours before. Screenshot the QR code.',u:['https://etravel.gov.ph','Open eTravel']},
+ {id:'t_ticket',w:'ab',n:'Save my plane ticket on my phone'},
+ {id:'t_ride',w:'ph',n:'Book my ride',d:'Bus, van, boat or plane for the day I leave.'},
+ {id:'t_fam',n:'Tell my family where I will be',d:'Send them the farm’s address and phone number.'},
+]},
+{t:'Pack the night before',items:[
+ {id:'t_id',w:'ph',n:'Valid ID'},
+ {id:'t_passbag',w:'ab',n:'Passport'},
+ {id:'t_letter',n:'Training letter or contract',d:'The paper that says I am accepted.'},
+ {id:'t_copies',n:'Copies of birth certificate and diploma',d:'Plus 4 ID photos. Ask the trainer if they need them.'},
+ {id:'t_cash',n:'Cash',d:'For the ride, food, and a ride home.'},
+ {id:'t_boots',n:'Clean rubber boots',d:'Dirty boots can carry animal sickness to the farm.'},
+ {id:'t_clothes',n:'Work clothes and a raincoat',d:'Clothes that can get dirty. Long pants, old shirts, many socks, gloves.'},
+ {id:'t_warm',w:'ab',n:'Warm clothes',d:'Thick jacket, hat, gloves. January in Europe is very cold.'},
+ {id:'t_wash',n:'Towel, soap, toothbrush and my medicines'},
+ {id:'t_charge',n:'Charger and power bank'},
+ {id:'t_nomeat',w:'ab',n:'No meat, milk or cheese in my bag',d:'Europe takes these away at the border.'},
+]},
+{t:'The morning I leave',items:[
+ {id:'t_small',n:'Phone, ID, papers and cash in my small bag',d:'This bag stays with me. Never check it in.'},
+ {id:'t_early',w:'ab',n:'Be at the airport 4 hours early'},
+ {id:'t_truth',w:'ab',n:'Tell immigration the truth',d:'Say: “I am going for dairy farm training.” Then show the training letter.'},
+ {id:'t_text',n:'Text my family when I arrive'},
+]},
+{t:'Before training ends',during:1,items:[
+ {id:'t_cert',n:'Get my training certificate',d:'It should show my full name, the dates and the hours. Agencies ask for this.'},
+ {id:'t_duties',n:'Get a signed letter of what I learned',d:'Milking, feeding, calf care, cleaning barns, using machines.'},
+ {id:'t_photos',n:'Take photos of me working',d:'Ask the farm first. Agencies like to see proof.'},
+ {id:'t_trainer',n:'Save my trainer’s name and number',d:'An agency may call to check.'},
+]}
+];
+const trip=()=>st.trip||(st.trip={date:'',where:''});
+const tripGroups=()=>TRIP.map(g=>({...g,items:g.items.filter(i=>!i.w||i.w===trip().where)}));
+const tripDays=()=>{const d=parse(trip().date);return d?days(today(),d):null};
+const ready=()=>!!(trip().date&&trip().where);
+const tally=a=>({d:a.filter(i=>st.checks[i.id]).length,n:a.length});
+const bar=({d,n})=>`<div class="track"><i style="width:${n?d/n*100:0}%"></i></div>`;
+const icon=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+function nextStep(){
+  const left=tripDays();
+  if(ready()){
+    const g=tripGroups().filter(g=>left>=0?!g.during:g.during).flatMap(g=>g.items).find(i=>!st.checks[i.id]);
+    if(g)return{i:g,to:'#trip'};
+  }
+  const s=SECS.findIndex(s=>s.items.some(i=>!st.checks[i.id]));
+  return s<0?null:{i:SECS[s].items.find(i=>!st.checks[i.id]),to:'#papers-'+s};
+}
+function renderHome(){
+  const left=tripDays(),nx=nextStep();
+  const big=left===null?'Get ready to go':left>1?`${left} days to go`:left===1?'I leave tomorrow':left===0?'I leave today':'Training time';
+  $('hero').innerHTML=`<div class="big">${big}</div>`+(!ready()
+    ?`<p>Answer 2 quick questions and I will make your packing and papers list.</p><div class="acts"><a class="btn" href="#trip">Set up my trip</a></div>`
+    :nx?`<div class="next"><small>Do this next</small><b>${esc(nx.i.n)}</b>${nx.to==='#trip'&&nx.i.d?`<small>${esc(nx.i.d)}</small>`:''}</div><div class="acts"><button class="btn" data-done="${nx.i.id}">Done</button><a class="ghost" href="${nx.to}">See full list</a></div>`
+    :'<p>Everything is ticked. Good luck!</p>');
+  const t=tally(tripGroups().flatMap(g=>g.items)),p=tally(ALL),due=st.rem.filter(r=>!r.done).length;
+  $('tiles').innerHTML=[
+    ['trip','My trip',ready()?`${t.d} of ${t.n} done`:'Not set up yet'],
+    ['papers','Papers',`${p.d} of ${p.n} done`],
+    ['jobs','Jobs',FEED?`${FEED.jobs.filter(j=>DAIRY.test(j.title)).length} dairy and cattle jobs`:'No job data yet'],
+    ['agencies','Agencies',st.ag.length?`Applied to ${st.ag.length}`:'None applied yet'],
+    ['reminders','Reminders',due?`${due} to do`:'None yet'],
+    ['help','Stay safe','Rules and official sites']
+  ].map(([h,n,s])=>`<a class="tile" href="#${h}">${icon(h)}<b>${n}</b><small>${s}</small></a>`).join('');
+}
+function renderTrip(){
+  const T=trip();
+  if($('tripDate').value!==T.date)$('tripDate').value=T.date;
+  document.querySelectorAll('[data-where]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.where===T.where));
+  if(!T.where){$('tripList').innerHTML='<p class="hint">Tap where the training is and your list will show here.</p>';return}
+  const gs=tripGroups(),left=tripDays(),all=tally(gs.flatMap(g=>g.items));
+  // Only the step being worked on is open, so there is one short list to look at.
+  const undone=g=>g.items.some(i=>!st.checks[i.id]);
+  const open=gs.find(g=>undone(g)&&(left===null||left>=0||g.during))||gs.find(undone);
+  $('tripList').innerHTML=(T.where==='ab'?'<div class="alert bad"><b>Stop if anyone tells me to say “I am a tourist”.</b> Fake farm jobs work this way, and immigration can stop me from flying.</div>':'')+
+    `<div class="box prog"><div><span>${all.d} of ${all.n} done</span>${left>0?`<span>${left} day${left===1?'':'s'} left</span>`:''}</div>${bar(all)}</div>`+
+    gs.map((g,n)=>{const c=tally(g.items);return `<details class="box" ${g===open?'open':''}><summary><h2 style="font-size:19px">${n+1}. ${esc(g.t)}</h2>&nbsp;&nbsp;<span class="tag ok" style="white-space:nowrap">${c.d===c.n?'Done':`${c.d} / ${c.n}`}</span></summary>${g.items.map(i=>row(i,`${i.d?`<small>${esc(i.d)}</small>`:''}`,i.u?`<a href="${i.u[0]}" target="_blank" rel="noopener">${i.u[1]} ↗</a>`:'')).join('')}</details>`}).join('');
+}
+const row=(i,sub,after='')=>{const on=!!st.checks[i.id];return `<div class="tickrow ${on?'on':''}"><input type="checkbox" id="c_${i.id}" data-id="${i.id}" ${on?'checked':''}><div><label for="c_${i.id}"><b>${esc(i.n)}</b>${sub}</label>${after}</div></div>`};
+
+// Agency facts come from the DMW directory, checked 14 Dec 2026.
+const KNOWN=[
+ {n:'NYD International Placement Agency Inc',add:"NYD INTERNATIONAL PLACEMENT AGENCY INC|Hungary",k:'ok',v:'Best match: has dairy jobs',d:'Hungary: dairy farm worker, calving helper, animal keeper, animal husbandry worker, pig farm.',x:'Valid license DMW-209-LB-11162023-R, until Aug 2029. No website on DMW file. GF1 & Unit 802 Manila Luxury Condominium, Pearl Drive cor Gold Loop, Ortigas.',c:'8429-8227, nyd.international@yahoo.com'},
+ {n:'Andrews and Principalia',k:'ok',v:'Both have dairy jobs',d:'Andrews: Hungary. Principalia: Slovakia. Find them in Jobs and tap “I applied”.',x:'Both have valid DMW licenses. For Principalia, only trust principalia.com, the site DMW has on file.'},
+ {n:'JEDI Placement Agency Inc',add:"JEDI PLACEMENT AGENCY INCORPORATED (FOR GUILLEN MGT & SVCS INC)|Hungary",k:'bad',v:'Careful: license date has passed',d:'Hungary: dairy farmer, tractor operator, agricultural worker. Ask for proof of renewal before I pay or sign anything.',x:'License date was 27 Nov 2026, though DMW still showed it as valid (DMW-090-LB-04272023-R). 2/F 1455 Leon Guinto St.',c:'0939 933 9141, marketing@jediph.com',u:'https://www.jediplacement.com/'},
+ {n:'Peridot International Resources, Inc.',add:"PERIDOT INTERNATIONAL RESOURCES, INC.|Hungary",k:'warn',v:'Animal jobs, no dairy',d:'Hungary: animal caretaker, livestock, pig and poultry farm jobs.',x:'Valid license DMW-750-LB-06042026-R, until Aug 2032. 1845 Dian cor Boyle Sts.',c:'0999 889 9242, peridot.intl.resources@gmail.com',u:'https://www.oneperidot.yolasite.com/'},
+ {n:"Key's Placement, Inc.",add:"KEY'S PLACEMENT, INC.|Hungary",k:'warn',v:'No dairy or cattle jobs',d:'Hungary: general farm work, mostly hotel and factory jobs.',x:'Valid license DMW-840-LB-10022026-R, until Sep 2032. Unit 28-29 3/F SCG Bldg, 1610 F. Agoncillo St cor Pedro Gil, Manila.',c:'02-8658-9619, info@keysplacement.com',u:'https://www.keysplacement.com/'},
+ {n:'ABBA Personnel Services Inc',add:"ABBA PERSONNEL SERVICES INC|Hungary",k:'warn',v:'No jobs in my 4 countries',d:'If I see an offer on Facebook, check it is on abba.ph too.',x:'Valid license DMW-357-LB-05232024-R-AOE, until Jun 2030. UG01-UG02 North Podium, Pioneer Corporate Center, Pioneer St.',c:'(02) 8584-8215, recruitment@abba.ph',u:'https://www.abba.ph/'},
+ {n:'FMW Human Resources International Corp',k:'warn',v:'No farm jobs',d:'Only Slovenia truck driver and mechanic jobs.',x:'Valid license DMW-042-LB-03072023-R, but it expires 23 Mar 2027. Rooms 403-404 Doña Felisa Syjuco Bldg, Remedios St cor Taft Ave.',c:'0915 180 5365',u:'https://www.fmwhri.8m.com/'},
+ {n:'“Global Placement”',k:'bad',v:'No agency has this exact name',d:'Ask for the full name and license number, then check it on DMW. Avoid Melvar Global Placement (delisted) and Trans-Global Placement (cancelled).',x:'Valid agencies with similar names: Magsaysay Global Services (Hungary dairy milker jobs, magsaysayglobal.com), Grand Placement & General Services (Hungary animal and poultry jobs, grandplacement.com), Nansei Teikoku Global Placement (no farm jobs in these countries).'},
+];
+$('agKnown').innerHTML='<p class="hint" style="grid-column:1/-1">Checked on the DMW list on 14 Dec 2026. Check again before I pay or sign.</p>'+KNOWN.map(a=>`<article class="card"><div><span class="tag ${a.k}">${esc(a.v)}</span></div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p>${a.c?`<p class="ct">${esc(a.c)}</p>`:''}<details><summary>License and address</summary><p class="hint">${esc(a.x)}</p></details>${a.u||a.add?`<div class="act">${a.add?`<button type="button" class="btn" data-addag="${esc(a.add)}">I applied</button>`:''}${a.u?`<a class="ghost" style="grid-column:1/-1" href="${a.u}" target="_blank" rel="noopener">Open website ↗</a>`:''}</div>`:''}</article>`).join('');
+function seg(s){$('agMine').hidden=s!=='mine';$('agKnown').hidden=s!=='known';document.querySelectorAll('[data-seg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===s))}
+
+// Each screen is a #name, so the phone's own Back button works and alerts can open #jobs directly.
+const TITLES={home:'Dairy Jobs',trip:'My trip',papers:'Papers',jobs:'Jobs',agencies:'Agencies',reminders:'Reminders',help:'Stay safe'};
+let page='home',sub=-1;
+function route(ev){
+  const [p,n]=location.hash.slice(1).split('-');
+  page=TITLES[p]?p:'home';sub=page==='papers'&&SECS[n]?+n:-1;
+  document.querySelectorAll('[data-page]').forEach(s=>s.hidden=s.dataset.page!==page);
+  document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('title').textContent=sub<0?TITLES[page]:SECS[sub].t;
+  $('back').hidden=page==='home';
+  renderList();scrollTo(0,0);
+  if(ev)$('title').focus({preventScroll:true});
+}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{location.hash=sub<0?'home':'papers'};
+$('tripDate').onchange=e=>{trip().date=e.target.value;change()};
+seg('mine');
+route();
 renderAll();
 
 (async()=>{
