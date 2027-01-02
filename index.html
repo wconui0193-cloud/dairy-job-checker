@@ -455,7 +455,7 @@ const lic=j=>/^Valid/.test(j.status)&&!licOk(j)?`Careful: license date passed, $
 const farmAds=()=>Object.values(FEED?.farms||{}).flatMap(f=>f.jobs).sort((a,b)=>b.posted.localeCompare(a.posted));
 const farmCard=j=>{const[what,...own]=j.title.split(' - '),d=j.posted?days(parse(j.posted),today()):null;return `<article class="card"><div class="top"><div>${esc(j.country)}</div><span>${d===null?'':d<1?'Posted today':d===1?'Posted yesterday':d<60?`Posted ${d} days ago`:`Posted ${Math.round(d/30)} months ago`}</span></div>
     <h3>${esc(what)}</h3><div class="lic" style="color:var(--warn)">Not a DMW job<small>${j.nonEU?'Open to non-EU workers':'Does not say if non-EU workers are OK'}</small></div>
-    <div class="tg"><span>${esc(j.agency)}</span>${j.posts>1?`<span>${j.posts} workers needed</span>`:''}</div>
+    <div class="tg"><span>${esc(j.agency)}</span>${j.posts>1?`<span>${esc(j.posts)} workers needed</span>`:''}</div>
     ${j.salary?`<div><b>${esc(j.salary.replace(/\d{4,}/g,n=>(+n).toLocaleString('en-US')).replace(' - ',' to '))}</b></div>`:''}<p class="hint" lang="${{'Czech Republic':'cs',Hungary:'hu',Slovakia:'sk',Slovenia:'sl'}[j.country]}">${esc(own.join(' - '))}</p>
     <div class="act"><a class="ghost" style="grid-column:1/-1" href="${esc(j.url)}" target="_blank" rel="noopener">Read the ad</a></div></article>`};
 function renderJobs(){
@@ -510,7 +510,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
-  if((ds.remdel||ds.agdel)&&!ds.sure){const l=b.getAttribute('aria-label');ds.sure=Date.now();b.textContent='Tap again';say('Tap again to delete');b.setAttribute('aria-label','Tap again to delete');setTimeout(()=>{delete ds.sure;b.textContent='Delete';if(l)b.setAttribute('aria-label',l);else b.removeAttribute('aria-label')},4000)}
+  if((ds.remdel||ds.agdel)&&!ds.sure){const l=b.getAttribute('aria-label');ds.sure=Date.now();b.textContent='Tap again';say('Tap again to delete');b.setAttribute('aria-label','Tap again. '+l);setTimeout(()=>{delete ds.sure;b.textContent='Delete';b.setAttribute('aria-label',l)},4000)}
   else if(ds.sure&&Date.now()-ds.sure<400);// a shaky double tap is not a yes
   else if(ds.remdel||ds.agdel){st.rem=st.rem.filter(x=>x.id!==ds.remdel);st.ag=st.ag.filter(x=>x.id!==ds.agdel);change();say('Deleted');$('title').focus({preventScroll:true})}
   else if(ds.addag){const[name,country]=ds.addag.split('|');if(!st.ag.some(a=>a.name===name))st.ag.push({id:'a'+Date.now(),name,country,status:'Applied',orig:''});change();seg('mine');scrollTo(0,0)}
@@ -531,13 +531,16 @@ $('jobList').onclick=e=>{
   const ap=e.target.closest('[data-apply]'),j=ap&&FEED.jobs.find(x=>x.key===ap.dataset.apply);
   if(j){st.ag.push({id:'a'+Date.now(),name:j.agency,country:j.country,status:'Applied',orig:''});change();return}
   const a=e.target.closest('[data-copy]');if(a)navigator.clipboard?.writeText(a.dataset.copy).then(()=>{a.textContent='Title copied: paste it in DMW search';setTimeout(()=>a.textContent='Check on DMW',4000)}).catch(()=>{})};
-$('jobChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if('jd' in b.dataset)jDairy=!jDairy;else jCountry=b.dataset.jc;renderJobs()};
+$('jobChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if('jd' in b.dataset)jDairy=!jDairy;else jCountry=b.dataset.jc;renderJobs();
+  $('jobChips').querySelector('jd' in b.dataset?'[data-jd]':`[data-jc="${b.dataset.jc}"]`)?.focus();say($('jobTotal').textContent+' '+$('jobUnit').textContent)};
 setInterval(tick,1000);
 $('remSuggest').innerHTML=['Take the free PEOS online seminar','Get a fresh NBI clearance before visa filing','Book DFA apostille appointment','Follow up with my agencies','Medical result expires (90 days)','Renew passport (Hungary needs 18 months left)'].map(s=>`<button type="button" class="ghost" data-sug="${esc(s)}">+ ${esc(s)}</button>`).join('');
 $('remSuggest').onclick=e=>{const b=e.target.closest('[data-sug]');if(b){$('remText').value=b.dataset.sug;$('remDate').focus()}};
-let armed=false;
-$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear all ticks';setTimeout(()=>{armed=false;$('reset').textContent='Clear all ticks'},4000);return}
-  st.checks={};armed=false;$('reset').textContent='Clear all ticks';change()};
+// A held Enter key must not count as the second tap.
+document.addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter'&&e.target.closest?.('[data-remdel],[data-agdel],#reset'))e.preventDefault()});
+let armed=0;
+$('reset').onclick=()=>{if(armed&&Date.now()-armed<400)return;if(!armed){armed=Date.now();$('reset').textContent='Tap again to clear all ticks';say('Tap again to clear all ticks');setTimeout(()=>{armed=0;$('reset').textContent='Clear all ticks'},4000);return}
+  st.checks={};armed=0;$('reset').textContent='Clear all ticks';change()};
 
 // where: 'ph' = only for training in the Philippines, 'ab' = only abroad, none = both
 const TRIP=[
@@ -598,7 +601,7 @@ function nextStep(){
 }
 function renderHome(){
   const left=tripDays(),nx=nextStep();
-  const photo=x=>`<div class="photo"><img src="img/home.webp" alt="" width="1200" height="896" fetchpriority="high">${x}</div>`;
+  const photo=x=>`<div class="photo"><img src="img/home.webp" alt="" width="1200" height="896" loading="lazy">${x}</div>`;
   $('hero').innerHTML=photo(left===null?'<div class="big">Get ready to go</div>':left>0?tag(left,left===1?'day to go':'days to go'):`<div class="big">${left===0?'I leave today':'Training time'}</div>`)+'<div class="next">'+(!ready()
     ?`<h2>When do I leave?</h2><small>Answer 2 quick questions. Then I get my packing and papers list.</small><div class="acts"><a class="btn" href="#trip">Set up my trip</a></div>`
     :nx?`<small>Do this next</small><h2>${esc(nx.i.n)}</h2>${nx.to==='#trip'&&nx.i.d?`<small>${esc(nx.i.d)}</small>`:''}<div class="acts"><button class="btn" id="heroDone" data-done="${nx.i.id}">Done</button><a class="ghost" href="${nx.to}">See full list</a></div>`
