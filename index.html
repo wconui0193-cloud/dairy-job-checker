@@ -447,13 +447,16 @@ if(!PC&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 {const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua),phone=ios||/Android/.test(ua),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ask=null;
 $('inst').hidden=app||PC||!phone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=app});
-addEventListener('appinstalled',()=>$('inst').hidden=true);
-$('instBtn').onclick=async()=>{if(ask){const e=ask;ask=null;e.prompt();await e.userChoice;return}
+const show=steps=>{$('instHow').innerHTML='<ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';$('instHow').hidden=false};
+// Android can say "installed" and still show no icon, so the help stays on screen after an install.
+const lost=()=>{$('instBtn').hidden=true;show(['Wait 1 minute. Android needs time to make the icon.','Swipe up to open your full app list and search "Dairy".','Still no icon? Open phone Settings, then Apps, Chrome, Permissions. Allow "Home screen shortcuts" if you see it.','Come back to Chrome, tap the 3 dots, then "Add to Home screen".'])};
+addEventListener('appinstalled',()=>{if(phone)lost();else $('inst').hidden=true});
+$('instBtn').onclick=async()=>{if(ask){const e=ask;ask=null;e.prompt();if((await e.userChoice).outcome==='accepted'&&phone)lost();return}
   const steps=/FBAN|FBAV|FB_IAB|Messenger|Instagram|; wv\)/.test(ua)?['This page is open inside another app, and that app cannot install it.','Tap the 3 dots at the top right.','Tap "Open in Chrome" or "Open in external browser".','Tap this Install button again there.']
     :ios?['Open this page in Safari.','Tap the Share button (the square with an arrow up).','Tap "Add to Home Screen", then "Add".']
     :/SamsungBrowser/.test(ua)?['Tap the 3 lines at the bottom right.','Tap "Add page to", then "Home screen".']
     :['Tap the 3 dots at the top or bottom of the browser.','Tap "Add to Home screen" or "Install app".','Tap "Install".','No such choice? It may be installed already. Look for the cow icon in the app list.'];
-  $('instHow').innerHTML='<ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';$('instHow').hidden=false}}
+  show(steps)}}
 function tick(){
   if(!FEED)return;
   const left=new Date(FEED.checked).getTime()+EVERY-Date.now(),s=Math.floor(left/1000);
