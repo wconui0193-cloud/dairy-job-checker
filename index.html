@@ -29,6 +29,7 @@ svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:
 /* frame: top bar + bottom buttons on a phone, side menu on a computer */
 #top{position:sticky;top:0;z-index:9;background:var(--green);color:#fff;display:flex;align-items:center;gap:6px;min-height:60px;padding:env(safe-area-inset-top) 16px 0}
 #top h1{font-size:20px;font-weight:700}
+#inst{margin-block:0 12px}#inst .btn{width:100%}#inst ol{margin:12px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 #safe{margin-inline-start:auto;display:flex;align-items:center;gap:6px;min-height:48px;flex:none;color:#fff;font-size:14px;font-weight:600;text-decoration:none}#safe svg{width:22px;height:22px}body[data-at=help] #safe{display:none}
 #back{width:44px;height:44px;margin-inline-start:-10px;border:0;background:none;color:#fff;display:grid;place-items:center;border-radius:12px}
 #tabs{position:fixed;inset:auto 0 0;z-index:10;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -217,6 +218,7 @@ body[data-at=home] #top{position:absolute;inset:0 0 auto;background:none}
 <section data-page="home">
   <div class="hero" id="hero"></div>
   <div id="alerts" aria-live="polite" style="display:grid;gap:10px"></div>
+  <div class="box" id="inst" hidden><button type="button" class="btn" id="instBtn">Install on my phone</button><div id="instHow" hidden></div></div>
   <div id="tiles"></div>
 </section>
 
@@ -441,6 +443,17 @@ const added=j=>{if(j.first==='0000-00-00')return'';const d=days(parse(j.first),t
 function reloadFeed(){const s=document.createElement('script');s.src='jobs-feed.js?t='+Date.now();s.onload=()=>{if(window.JOBS_FEED&&window.JOBS_FEED.checked!==FEED?.checked){FEED=window.JOBS_FEED;renderJobs();renderAlerts();renderHome()}s.remove()};s.onerror=()=>s.remove();document.head.append(s)}
 const PC=location.protocol==='file:'; // PC copy is fed by this computer's checker, the online copy by GitHub
 if(!PC&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+// Install button. Browsers only offer their own popup through beforeinstallprompt, and not all of them do, so show the steps when it is missing.
+{const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua),phone=ios||/Android/.test(ua),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let ask=null;
+$('inst').hidden=app||PC||!phone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=app});
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('instBtn').onclick=async()=>{if(ask){const e=ask;ask=null;e.prompt();await e.userChoice;return}
+  const steps=/FBAN|FBAV|FB_IAB|Messenger|Instagram|; wv\)/.test(ua)?['This page is open inside another app, and that app cannot install it.','Tap the 3 dots at the top right.','Tap "Open in Chrome" or "Open in external browser".','Tap this Install button again there.']
+    :ios?['Open this page in Safari.','Tap the Share button (the square with an arrow up).','Tap "Add to Home Screen", then "Add".']
+    :/SamsungBrowser/.test(ua)?['Tap the 3 lines at the bottom right.','Tap "Add page to", then "Home screen".']
+    :['Tap the 3 dots at the top or bottom of the browser.','Tap "Add to Home screen" or "Install app".','Tap "Install".','No such choice? It may be installed already. Look for the cow icon in the app list.'];
+  $('instHow').innerHTML='<ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';$('instHow').hidden=false}}
 function tick(){
   if(!FEED)return;
   const left=new Date(FEED.checked).getTime()+EVERY-Date.now(),s=Math.floor(left/1000);
